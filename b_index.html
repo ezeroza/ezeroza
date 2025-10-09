@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive Beat Maker - Create and record your own beats with this sound machine.">
+    <title>Eze Music Beat Maker - Create Your Music</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #181a22;
+            color: #f3f3f3;
+        }
+        .sequencer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100vw;
+            max-width: 2560px;
+            background: linear-gradient(135deg, #1a2238 0%, #3a0d1a 100%);
+            overflow-x: auto;
+            box-sizing: border-box;
+        }
+        i, svg { pointer-events: none; }
+        .kick-pad, .snare-pad, .hihat-pad, .bubbles-pad, .zita-pad {
+            width: 18px;
+            height: 18px;
+            margin: 3px 2px;
+            cursor: pointer;
+            border-radius: 3px;
+            border: 1px solid #2d3142;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+        }
+        .kick-pad { background-color: #1a2238; }
+        .snare-pad { background-color: #3a0d1a; }
+        .hihat-pad { background-color: #2d3142; }
+        .bubbles-pad { background-color: #5c2a3a; }
+        .zita-pad { background-color: #7c112a; }
+        .kick-pad.active { background-color: #233a5c; }
+        .snare-pad.active { background-color: #b22234; }
+        .hihat-pad.active { background-color: #3a506b; }
+        .bubbles-pad.active { background-color: #b22234; }
+        .zita-pad.active { background-color: #b22234; }
+        .kick-pad { background-color: rgb(172, 172, 228); }
+        .snare-pad { background-color: rgb(235, 168, 247); }
+        .hihat-pad { background-color: rgba(212, 212, 138, 0.817); }
+        .bubbles-pad { background-color: #a0f0e0; }
+        .zita-pad { background-color: #f0a0e0; }
+        .kick-pad.active { background-color: rgb(47, 47, 240); }
+        .snare-pad.active { background-color: rgb(208, 2, 245); }
+        .hihat-pad.active { background-color: rgb(247, 247, 5); }
+        .bubbles-pad.active { background-color: #1ad1a5; }
+        .zita-pad.active { background-color: #1a5a1a; }
+        .track-name {
+            font-size: 15px;
+            color: #f3f3f3;
+            font-weight: 600;
+            margin-bottom: 2px;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        .tracks {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 12px;
+            margin: 12px 0 8px 0;
+            max-width: 2200px;
+            flex-wrap: wrap;
+        }
+        .track {
+            background: #1a2238;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(58,13,26,0.12);
+            padding: 8px 6px 8px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 90px;
+            max-width: 180px;
+            border: 1.5px solid #7c112a;
+        }
+        .pads-row {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            margin-top: 2px;
+            gap: 2px;
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 2px;
+        }
+        .controls button {
+            padding: 6px 10px;
+            border: none;
+            background: #7c112a;
+            color: #fff;
+            font-size: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .controls button.active, .controls button:active {
+            background: #233a5c;
+        }
+        .panning-slider {
+            width: 70px;
+            margin: 4px 0 0 0;
+        }
+        .panning-label {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 2px;
+            margin-bottom: -2px;
+            display: block;
+        }
+        .volume-slider {
+            width: 70px;
+            margin: 4px 0 0 0;
+        }
+        .pad { transition: all 0.5s ease; }
+        .pad.active-step {
+            box-shadow: 0 0 16px 4px #fff, 0 0 8px 2px #b22234;
+            border: 2px solid #fff;
+            z-index: 2;
+            transition: box-shadow 0.15s, border 0.15s;
+        }
+        .main-controls {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0 0 0;
+            flex-wrap: wrap;
+            max-width: 1200px;
+        }
+        .preset {
+            background-color: #3a506b;
+            color: #000;
+        }
+        .preset-controls {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0 0 0;
+        }
+        .play {
+            padding: 10px 28px;
+            font-size: 18px;
+            background: #233a5c;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .play.active, .play:active {
+            background: #b22234;
+            color: #fff;
+        }
+        .record {
+            padding: 10px 18px;
+            font-size: 18px;
+            background: #b22234;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 0;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .record.recording {
+            background: #7c112a;
+        }
+        .record.recording { background: darkred; }
+        #download-link {
+            display: none;
+            margin-top: 8px;
+            font-size: 15px;
+            color: #b22234;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        select {
+            padding: 6px 10px;
+            font-size: 15px;
+            border-radius: 6px;
+            border: 1px solid #233a5c;
+            background: #1a2238;
+            color: #fff;
+        }
+        .mute.active { background: rgb(205, 196, 196); }
+        .tempo {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 0 0;
+            width: auto;
+        }
+        .tempo-slider {
+            padding: 2px;
+            -webkit-appearance: none;
+            appearance: none;
+            margin: 0 0 0 0;
+            width: 120px;
+            background-color: #233a5c;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+        .tempo p {
+            font-size: 16px;
+            margin: 0;
+            color: #fff;
+        }
+        .pad:focus { outline: 3px solid #fff; outline-offset: -3px; }
+        .pad { position: relative; }
+        .pad[data-active='true']:after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.2); }
+        @keyframes playTrack { from { transform: scale(1); } to { transform: scale(1.2); } }
+        @media all and (max-width:800px) {
+            .sequencer { min-height: 150vh; }
+            .kick-track, .snare-track, .hihat-track, .bubbles-track, .zita-track { width: 100%; align-items: center; justify-content: space-between; margin-top: 100px; }
+        }
+        .equalizer {
+            margin: 10px 0 0 0;
+            width: 260px;
+            background: #1a2238;
+            border-radius: 10px;
+            padding: 10px 10px 8px 10px;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(124,17,42,0.08);
+            gap: 8px;
+            border: 1.5px solid #b22234;
+        }
+        .eq-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            min-width: 60px;
+        }
+        .equalizer label {
+            color: #fff;
+            font-size: 13px;
+            margin-bottom: 2px;
+            letter-spacing: 1px;
+        }
+        .equalizer input[type="range"] {
+            width: 80px;
+            margin-bottom: 2px;
+            accent-color: #1ad1a5;
+            background: #444;
+            border-radius: 8px;
+            height: 6px;
+        }
+        .equalizer input[type="range"]::-webkit-slider-thumb {
+            background: #1ad1a5;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .equalizer input[type="range"]::-moz-range-thumb {
+            background: #1ad1a5;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .equalizer input[type="range"]:focus {
+            outline: 2px solid #1ad1a5;
+        }
+    #preset-file {
+        display: none;
+    }
+    </style>
+</head>
+<body>
+
+    <main class="sequencer" role="application" aria-label="Beat Maker Interface">
+        <div class="tracks">
+            <div class="track">
+                <div class="controls">
+                    <h2 class="track-name">Kick</h2>
+                    <button data-track="0" class="mute kick-volume" title="Mute Kick"><i class="fas fa-volume-mute"></i></button>
+                    <input type="range" min="0" max="1" step="0.01" value="1" class="volume-slider" data-track="0" aria-label="Kick volume slider">
+                    <label class="panning-label" for="kick-pan">Pan</label>
+                    <input type="range" min="-1" max="1" step="0.01" value="0" class="panning-slider" id="kick-pan" data-track="0" aria-label="Kick panning slider">
+                    <select name="kick-select" id="kick-select" title="Kick Drum Sound">
+                        <option value="sounds/kick-classic.wav">Classic Kick</option>
+                        <option value="sounds/kick-808.wav">808 Kick</option>
+                        <option value="sounds/kick-heavy.wav">Kick Heavy</option>
+                        <option value="sounds/kick-softy.wav">Kick Softy</option>
+                        <option value="sounds/pia1.mp3">pia1</option>
+                    </select>
+                </div>
+                <div class="pads-row kick">
+                    <div class="pad b0 kick-pad" tabindex="0" role="button" aria-label="Kick pad 1" data-active="false"></div>
+                    <div class="pad b1 kick-pad" tabindex="0" role="button" aria-label="Kick pad 2" data-active="false"></div>
+                    <div class="pad b2 kick-pad" tabindex="0" role="button" aria-label="Kick pad 3" data-active="false"></div>
+                    <div class="pad b3 kick-pad" tabindex="0" role="button" aria-label="Kick pad 4" data-active="false"></div>
+                    <div class="pad b4 kick-pad" tabindex="0" role="button" aria-label="Kick pad 5" data-active="false"></div>
+                    <div class="pad b5 kick-pad" tabindex="0" role="button" aria-label="Kick pad 6" data-active="false"></div>
+                    <div class="pad b6 kick-pad" tabindex="0" role="button" aria-label="Kick pad 7" data-active="false"></div>
+                    <div class="pad b7 kick-pad" tabindex="0" role="button" aria-label="Kick pad 8" data-active="false"></div>
+                </div>
+            </div>
+            <div class="track">
+                <div class="controls">
+                    <h2 class="track-name">Snare</h2>
+                    <button data-track="1" class="mute snare-volume" title="Mute Snare"><i class="fas fa-volume-mute"></i></button>
+                    <input type="range" min="0" max="1" step="0.01" value="1" class="volume-slider" data-track="1" aria-label="Snare volume slider">
+                    <label class="panning-label" for="snare-pan">Pan</label>
+                    <input type="range" min="-1" max="1" step="0.01" value="0" class="panning-slider" id="snare-pan" data-track="1" aria-label="Snare panning slider">
+                    <select name="snare-select" id="snare-select" title="Snare Drum Sound">
+                        <option value="sounds/snare-acoustic01.wav">Snare Acoustic</option>
+                        <option value="sounds/snare-808.wav">808 Snare</option>
+                        <option value="sounds/snare-vinyl02.wav">Snare Vinyl</option>
+                        <option value="sounds/xyl1.mp3">Xyl1</option>
+                        <option value="sounds/xyl2.mp3">Xyl2</option>
+                    </select>
+                </div>
+                <div class="pads-row snare">
+                    <div class="pad b0 snare-pad"></div>
+                    <div class="pad b1 snare-pad"></div>
+                    <div class="pad b2 snare-pad"></div>
+                    <div class="pad b3 snare-pad"></div>
+                    <div class="pad b4 snare-pad"></div>
+                    <div class="pad b5 snare-pad"></div>
+                    <div class="pad b6 snare-pad"></div>
+                    <div class="pad b7 snare-pad"></div>
+                </div>
+            </div>
+            <div class="track">
+                <div class="controls">
+                    <h2 class="track-name">Hihat</h2>
+                    <button data-track="2" class="mute hihat-volume" title="Mute Hihat"><i class="fas fa-volume-mute"></i></button>
+                    <input type="range" min="0" max="1" step="0.01" value="1" class="volume-slider" data-track="2" aria-label="Hihat volume slider">
+                    <label class="panning-label" for="hihat-pan">Pan</label>
+                    <input type="range" min="-1" max="1" step="0.01" value="0" class="panning-slider" id="hihat-pan" data-track="2" aria-label="Hihat panning slider">
+                    <select name="hihat-select" id="hihat-select" title="Hihat Sound">
+                        <option value="sounds/hihat-acoustic01.wav">Hihat Acoustic</option>
+                        <option value="sounds/hihat-808.wav">808 Hihat</option>
+                        <option value="sounds/roci1.mp3">Roci1</option>
+                    </select>
+                </div>
+                <div class="pads-row hihat">
+                    <div class="pad b0 hihat-pad"></div>
+                    <div class="pad b1 hihat-pad"></div>
+                    <div class="pad b2 hihat-pad"></div>
+                    <div class="pad b3 hihat-pad"></div>
+                    <div class="pad b4 hihat-pad"></div>
+                    <div class="pad b5 hihat-pad"></div>
+                    <div class="pad b6 hihat-pad"></div>
+                    <div class="pad b7 hihat-pad"></div>
+                </div>
+            </div>
+            <div class="track">
+                <div class="controls">
+                    <h2 class="track-name">Bubbles</h2>
+                    <button data-track="3" class="mute bubbles-volume" title="Mute Bubbles" aria-label="Mute Bubbles"><i class="fas fa-volume-mute"></i></button>
+                    <input type="range" min="0" max="1" step="0.01" value="1" class="volume-slider" data-track="3" aria-label="Bubbles volume slider">
+                    <label class="panning-label" for="bubbles-pan">Pan</label>
+                    <input type="range" min="-1" max="1" step="0.01" value="0" class="panning-slider" id="bubbles-pan" data-track="3" aria-label="Bubbles panning slider">
+                    <select name="bubbles-select" id="bubbles-select" title="Bubbles Sound">
+                        <option value="sounds/bubbles.mp3">Bubbles</option>
+                        <option value="sounds/clay.mp3">Clay</option>
+                        <option value="sounds/confetti.mp3">Confetti</option>
+                        <option value="sounds/glimmer.mp3">Glimmer</option>
+                        <option value="sounds/moon.mp3">Moon</option>
+                        <option value="sounds/ufo.mp3">UFO</option>
+                    </select>
+                </div>
+                <div class="pads-row bubbles">
+                    <div class="pad b0 bubbles-pad"></div>
+                    <div class="pad b1 bubbles-pad"></div>
+                    <div class="pad b2 bubbles-pad"></div>
+                    <div class="pad b3 bubbles-pad"></div>
+                    <div class="pad b4 bubbles-pad"></div>
+                    <div class="pad b5 bubbles-pad"></div>
+                    <div class="pad b6 bubbles-pad"></div>
+                    <div class="pad b7 bubbles-pad"></div>
+                </div>
+            </div>
+            <div class="track">
+                <div class="controls">
+                    <h2 class="track-name">Zita</h2>
+                    <button data-track="4" class="mute zita-volume" title="Mute Zita" aria-label="Mute Zita"><i class="fas fa-volume-mute"></i></button>
+                    <input type="range" min="0" max="1" step="0.01" value="1" class="volume-slider" data-track="4" aria-label="Zita volume slider">
+                    <label class="panning-label" for="zita-pan">Pan</label>
+                    <input type="range" min="-1" max="1" step="0.01" value="0" class="panning-slider" id="zita-pan" data-track="4" aria-label="Zita panning slider">
+                    <select name="zita-select" id="zita-select" title="Zita Sound">
+                        <option value="sounds/zita.mp3">Zita</option>
+                        <option value="sounds/guit1.mp3">Guit1</option>
+                        <option value="sounds/guit2.mp3">Guit2</option>
+                    </select>
+                </div>
+                <div class="pads-row zita">
+                    <div class="pad b0 zita-pad"></div>
+                    <div class="pad b1 zita-pad"></div>
+                    <div class="pad b2 zita-pad"></div>
+                    <div class="pad b3 zita-pad"></div>
+                    <div class="pad b4 zita-pad"></div>
+                    <div class="pad b5 zita-pad"></div>
+                    <div class="pad b6 zita-pad"></div>
+                    <div class="pad b7 zita-pad"></div>
+                </div>
+            </div>
+        </div>
+        <div class="main-controls">
+            <button class="play">Play</button>
+            <button class="record" title="Record your beat" aria-label="Record">Record</button>
+            <div class="tempo">
+                <input type="range" class="tempo-slider" max="300" min="20" value="150" title="Tempo Slider">
+                <p>Tempo: <span class="tempo-nr">150</span></p>
+            </div>
+            <a id="download-link" download="beat.wav" class="record">Download Recording</a>
+        </div>
+            <input type="file" id="preset-file" accept="application/json">
+            <button class="preset" id="save-preset" title="Save current pattern and settings">Save Preset</button>
+            <button class="preset" id="load-preset" title="Load preset from file">Load Preset</button>
+            <input type="file" id="preset-file" accept="application/json" >
+        </div>
+        <div class="equalizer">
+            <div class="eq-group">
+                <label for="bass-eq">Bass</label>
+                <input id="bass-eq" type="range" min="-15" max="15" value="0" step="1">
+            </div>
+            <div class="eq-group">
+                <label for="mid-eq">Mid</label>
+                <input id="mid-eq" type="range" min="-15" max="15" value="0" step="1">
+            </div>
+            <div class="eq-group">
+                <label for="treble-eq">Treble</label>
+                <input id="treble-eq" type="range" min="-15" max="15" value="0" step="1">
+            </div>
+        </div>
+    </main>
+
+
+    <audio class="kick-sound" src="sounds/kick-classic.wav" preload="auto" aria-label="Kick drum sound"></audio>
+    <audio class="snare-sound" src="sounds/snare-acoustic01.wav" preload="auto" aria-label="Snare drum sound"></audio>
+    <audio class="hihat-sound" src="sounds/hihat-acoustic01.wav" preload="auto" aria-label="Hi-hat sound"></audio>
+    <audio class="bubbles-sound" src="sounds/bubbles.mp3" preload="auto" aria-label="Bubbles effect sound"></audio>
+    <audio class="zita-sound" src="sounds/zita.mp3" preload="auto" aria-label="Zita effect sound"></audio>
+    <footer>
+      <p>
+        &copy; 2025 Eze Music. All rights reserved.
+        <a class="home" href="index.html"> Home -></a>
+      </p>
+    </footer>
+
+
+<script src="https://kit.fontawesome.com/30ff7754ac.js" crossorigin="anonymous"></script>
+<script>
+class DrumKit {
+    constructor() {
+        this.pads = document.querySelectorAll('.pad');
+        this.playBtn = document.querySelector('.play');
+        this.recordBtn = document.querySelector('.record');
+        this.downloadLink = document.getElementById('download-link');
+        this.currentKick = 'sounds/kick-classic.wav';
+        this.currentSnare = 'sounds/snare-acoustic01.wav';
+        this.currentHihat = 'sounds/hihat-acoustic01.wav';
+        this.currentBubbles = 'sounds/bubbles.mp3';
+        this.currentZita = 'sounds/zita.mp3';
+        this.kickAudio = document.querySelector('.kick-sound');
+        this.snareAudio = document.querySelector('.snare-sound');
+        this.hihatAudio = document.querySelector('.hihat-sound');
+        this.bubblesAudio = document.querySelector('.bubbles-sound');
+        this.zitaAudio = document.querySelector('.zita-sound');
+        this.index = 0;
+        this.bpm = 150;
+        this.isPlaying = null;
+        this.selects = document.querySelectorAll('select');
+        this.muteBtn = document.querySelectorAll('.mute');
+        this.volumeSliders = document.querySelectorAll('.volume-slider');
+        this.panningSliders = document.querySelectorAll('.panning-slider');
+        this.savePresetBtn = document.getElementById('save-preset');
+        this.loadPresetBtn = document.getElementById('load-preset');
+        this.presetFileInput = document.getElementById('preset-file');
+        this.tempoSlider = document.querySelector('.tempo-slider');
+        this.bassEQ = document.getElementById('bass-eq');
+        this.midEQ = document.getElementById('mid-eq');
+        this.trebleEQ = document.getElementById('treble-eq');
+        this.audioContext = null;
+        this.mediaStreamDest = null;
+        this.mediaRecorder = null;
+        this.chunks = [];
+        this.isRecording = false;
+        this.panners = [null, null, null, null, null];
+        this.setupRecording();
+        setTimeout(() => this.setupPanners(), 100);
+
+        // Preset controls
+        if (this.savePresetBtn) {
+            this.savePresetBtn.addEventListener('click', () => this.savePreset());
+        }
+        if (this.loadPresetBtn) {
+            this.loadPresetBtn.addEventListener('click', () => this.presetFileInput.click());
+        }
+        if (this.presetFileInput) {
+            this.presetFileInput.addEventListener('change', (e) => this.loadPresetFromFile(e));
+        }
+
+        // Panning slider event listeners
+        this.panningSliders.forEach(slider => {
+            slider.addEventListener('input', (e) => {
+                const trackIdx = parseInt(slider.getAttribute('data-track'));
+                const value = parseFloat(slider.value);
+                if (this.panners[trackIdx]) {
+                    this.panners[trackIdx].pan.value = value;
+                }
+            });
+        });
+
+        // Volume slider event listeners
+        this.volumeSliders.forEach(slider => {
+            slider.addEventListener('input', (e) => {
+                const trackIdx = slider.getAttribute('data-track');
+                const value = parseFloat(slider.value);
+                switch (trackIdx) {
+                    case '0':
+                        this.kickAudio.volume = value;
+                        if (value === 0) document.querySelector('.kick-volume').classList.add('active');
+                        else document.querySelector('.kick-volume').classList.remove('active');
+                        break;
+                    case '1':
+                        this.snareAudio.volume = value;
+                        if (value === 0) document.querySelector('.snare-volume').classList.add('active');
+                        else document.querySelector('.snare-volume').classList.remove('active');
+                        break;
+                    case '2':
+                        this.hihatAudio.volume = value;
+                        if (value === 0) document.querySelector('.hihat-volume').classList.add('active');
+                        else document.querySelector('.hihat-volume').classList.remove('active');
+                        break;
+                    case '3':
+                        this.bubblesAudio.volume = value;
+                        if (value === 0) document.querySelector('.bubbles-volume').classList.add('active');
+                        else document.querySelector('.bubbles-volume').classList.remove('active');
+                        break;
+                    case '4':
+                        this.zitaAudio.volume = value;
+                        if (value === 0) document.querySelector('.zita-volume').classList.add('active');
+                        else document.querySelector('.zita-volume').classList.remove('active');
+                        break;
+                }
+            });
+        });
+    }
+    setupPanners() {
+        if (!this.audioContext) return;
+        const audioEls = [this.kickAudio, this.snareAudio, this.hihatAudio, this.bubblesAudio, this.zitaAudio];
+        audioEls.forEach((audioEl, idx) => {
+            const source = this.audioContext.createMediaElementSource(audioEl);
+            const panner = this.audioContext.createStereoPanner();
+            source.connect(panner);
+            if (this.lowFilter && this.midFilter && this.highFilter) {
+                panner.connect(this.lowFilter);
+            } else {
+                panner.connect(this.audioContext.destination);
+            }
+            this.panners[idx] = panner;
+        });
+    }
+    setupRecording() {
+        if (window.AudioContext && window.MediaRecorder) {
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            this.mediaStreamDest = this.audioContext.createMediaStreamDestination();
+            // Equalizer filters
+            this.lowFilter = this.audioContext.createBiquadFilter();
+            this.lowFilter.type = 'lowshelf';
+            this.lowFilter.frequency.value = 200;
+            this.lowFilter.gain.value = 0;
+            this.midFilter = this.audioContext.createBiquadFilter();
+            this.midFilter.type = 'peaking';
+            this.midFilter.frequency.value = 1000;
+            this.midFilter.Q.value = 1;
+            this.midFilter.gain.value = 0;
+            this.highFilter = this.audioContext.createBiquadFilter();
+            this.highFilter.type = 'highshelf';
+            this.highFilter.frequency.value = 3000;
+            this.highFilter.gain.value = 0;
+            // Connect all audio elements through the filters
+            [this.kickAudio, this.snareAudio, this.hihatAudio, this.bubblesAudio, this.zitaAudio].forEach(audioEl => {
+                audioEl.volume = 1.0;
+                const source = this.audioContext.createMediaElementSource(audioEl);
+                source.connect(this.lowFilter);
+            });
+            this.lowFilter.connect(this.midFilter);
+            this.midFilter.connect(this.highFilter);
+            this.highFilter.connect(this.audioContext.destination);
+            this.highFilter.connect(this.mediaStreamDest);
+            if (this.audioContext.state === 'suspended') {
+                this.audioContext.resume();
+            }
+            // Equalizer event listeners
+            if (this.bassEQ && this.midEQ && this.trebleEQ) {
+                this.bassEQ.addEventListener('input', (e) => {
+                    this.lowFilter.gain.value = parseFloat(e.target.value);
+                });
+                this.midEQ.addEventListener('input', (e) => {
+                    this.midFilter.gain.value = parseFloat(e.target.value);
+                });
+                this.trebleEQ.addEventListener('input', (e) => {
+                    this.highFilter.gain.value = parseFloat(e.target.value);
+                });
+            }
+        }
+    }
+    toggleRecording() {
+        if (!this.audioContext || !this.mediaStreamDest) return;
+        if (!this.isRecording) {
+            this.chunks = [];
+            this.mediaRecorder = new MediaRecorder(this.mediaStreamDest.stream);
+            this.mediaRecorder.ondataavailable = (e) => {
+                if (e.data.size > 0) this.chunks.push(e.data);
+            };
+            this.mediaRecorder.onstop = () => {
+                const blob = new Blob(this.chunks, { type: 'audio/wav' });
+                const url = URL.createObjectURL(blob);
+                this.downloadLink.href = url;
+                this.downloadLink.style.display = 'inline-block';
+            };
+            this.mediaRecorder.start();
+            this.isRecording = true;
+            this.recordBtn.classList.add('recording');
+            this.downloadLink.style.display = 'none';
+        } else {
+            this.mediaRecorder.stop();
+            this.isRecording = false;
+            this.recordBtn.classList.remove('recording');
+        }
+    }
+    activePad() {
+        this.classList.toggle('active');
+        this.setAttribute('data-active', this.classList.contains('active'));
+        this.setAttribute('aria-pressed', this.classList.contains('active'));
+    }
+    repeat() {
+        let step = this.index % 8;
+        const activeBars = document.querySelectorAll(`.b${step}`);
+        // Remove previous visual feedback
+        document.querySelectorAll('.pad.active-step').forEach(pad => pad.classList.remove('active-step'));
+        activeBars.forEach(bar => {
+            bar.classList.add('active-step');
+            bar.style.animation = 'playTrack 0.3s alternate ease-in-out 2';
+            if (bar.classList.contains('active')) {
+                if (bar.classList.contains('kick-pad')) {
+                    this.kickAudio.currentTime = 0;
+                    this.kickAudio.play();
+                }
+                if (bar.classList.contains('snare-pad')) {
+                    this.snareAudio.currentTime = 0;
+                    this.snareAudio.play();
+                }
+                if (bar.classList.contains('hihat-pad')) {
+                    this.hihatAudio.currentTime = 0;
+                    this.hihatAudio.play();
+                }
+                if (bar.classList.contains('bubbles-pad')) {
+                    this.bubblesAudio.currentTime = 0;
+                    this.bubblesAudio.play();
+                }
+                if (bar.classList.contains('zita-pad')) {
+                    this.zitaAudio.currentTime = 0;
+                    this.zitaAudio.play();
+                }
+            }
+        });
+        this.index++;
+    }
+    start() {
+        const interval = (60 / this.bpm) * 1000;
+        if (this.isPlaying) {
+            clearInterval(this.isPlaying);
+            this.isPlaying = null;
+        } else {
+            this.isPlaying = setInterval(() => {
+                this.repeat();
+            }, interval);
+        }
+    }
+    updateBtn() {
+        if (!this.isPlaying) {
+            this.playBtn.innerText = 'Stop';
+            this.playBtn.classList.add('active');
+        } else {
+            this.playBtn.innerText = 'Play';
+            this.playBtn.classList.remove('active');
+        }
+    }
+    changeSound(e) {
+        const selectionName = e.target.name;
+        const selectionValue = e.target.value;
+        switch (selectionName) {
+            case 'kick-select':
+                this.kickAudio.src = selectionValue;
+                break;
+            case 'snare-select':
+                this.snareAudio.src = selectionValue;
+                break;
+            case 'hihat-select':
+                this.hihatAudio.src = selectionValue;
+                break;
+            case 'bubbles-select':
+                this.bubblesAudio.src = selectionValue;
+                break;
+            case 'zita-select':
+                this.zitaAudio.src = selectionValue;
+                break;
+        }
+    }
+    mute(e) {
+        const muteIndex = e.target.getAttribute('data-track');
+        e.target.classList.toggle('active');
+        const slider = document.querySelector('.volume-slider[data-track="' + muteIndex + '"]');
+        if (e.target.classList.contains('active')) {
+            switch (muteIndex) {
+                case '0':
+                    this.kickAudio._lastVolume = this.kickAudio.volume;
+                    this.kickAudio.volume = 0;
+                    if (slider) slider.value = 0;
+                    break;
+                case '1':
+                    this.snareAudio._lastVolume = this.snareAudio.volume;
+                    this.snareAudio.volume = 0;
+                    if (slider) slider.value = 0;
+                    break;
+                case '2':
+                    this.hihatAudio._lastVolume = this.hihatAudio.volume;
+                    this.hihatAudio.volume = 0;
+                    if (slider) slider.value = 0;
+                    break;
+                case '3':
+                    this.bubblesAudio._lastVolume = this.bubblesAudio.volume;
+                    this.bubblesAudio.volume = 0;
+                    if (slider) slider.value = 0;
+                    break;
+                case '4':
+                    this.zitaAudio._lastVolume = this.zitaAudio.volume;
+                    this.zitaAudio.volume = 0;
+                    if (slider) slider.value = 0;
+                    break;
+            }
+        } else {
+            switch (muteIndex) {
+                case '0':
+                    this.kickAudio.volume = this.kickAudio._lastVolume || 1;
+                    if (slider) slider.value = this.kickAudio.volume;
+                    break;
+                case '1':
+                    this.snareAudio.volume = this.snareAudio._lastVolume || 1;
+                    if (slider) slider.value = this.snareAudio.volume;
+                    break;
+                case '2':
+                    this.hihatAudio.volume = this.hihatAudio._lastVolume || 1;
+                    if (slider) slider.value = this.hihatAudio.volume;
+                    break;
+                case '3':
+                    this.bubblesAudio.volume = this.bubblesAudio._lastVolume || 1;
+                    if (slider) slider.value = this.bubblesAudio.volume;
+                    break;
+                case '4':
+                    this.zitaAudio.volume = this.zitaAudio._lastVolume || 1;
+                    if (slider) slider.value = this.zitaAudio.volume;
+                    break;
+            }
+        }
+    }
+    changeTempo(e) {
+        const tempoText = document.querySelector('.tempo-nr');
+        tempoText.innerText = e.target.value;
+    }
+    updateTempo(e) {
+        this.bpm = e.target.value;
+        clearInterval(this.isPlaying);
+        this.isPlaying = null;
+        const playBtn = document.querySelector('.play');
+        if (playBtn.classList.contains('active')) {
+            this.start();
+        }
+    }
+    savePreset() {
+        const pads = Array.from(document.querySelectorAll('.pad')).map(pad => pad.classList.contains('active'));
+        const volumes = Array.from(document.querySelectorAll('.volume-slider')).map(slider => parseFloat(slider.value));
+        const pans = Array.from(document.querySelectorAll('.panning-slider')).map(slider => parseFloat(slider.value));
+        const sounds = Array.from(document.querySelectorAll('select')).map(sel => sel.value);
+        const preset = { pads, volumes, pans, sounds };
+        localStorage.setItem('beatmaker-preset', JSON.stringify(preset));
+        const blob = new Blob([JSON.stringify(preset, null, 2)], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'beatmaker-preset.json';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+    }
+    loadPresetFromFile(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+            try {
+                const preset = JSON.parse(evt.target.result);
+                this.applyPreset(preset);
+            } catch (err) { alert('Invalid preset file.'); }
+        };
+        reader.readAsText(file);
+    }
+    applyPreset(preset) {
+        const pads = document.querySelectorAll('.pad');
+        if (preset.pads && preset.pads.length === pads.length) {
+            pads.forEach((pad, i) => {
+                if (preset.pads[i]) pad.classList.add('active');
+                else pad.classList.remove('active');
+                pad.setAttribute('data-active', preset.pads[i]);
+            });
+        }
+        const sliders = document.querySelectorAll('.volume-slider');
+        if (preset.volumes && preset.volumes.length === sliders.length) {
+            sliders.forEach((slider, i) => {
+                slider.value = preset.volumes[i];
+                slider.dispatchEvent(new Event('input'));
+            });
+        }
+        const pans = document.querySelectorAll('.panning-slider');
+        if (preset.pans && preset.pans.length === pans.length) {
+            pans.forEach((slider, i) => {
+                slider.value = preset.pans[i];
+                slider.dispatchEvent(new Event('input'));
+            });
+        }
+        const selects = document.querySelectorAll('select');
+        if (preset.sounds && preset.sounds.length === selects.length) {
+            selects.forEach((sel, i) => {
+                sel.value = preset.sounds[i];
+                sel.dispatchEvent(new Event('change'));
+            });
+        }
+    }
+}
+
+// Only one DOMContentLoaded event and one DrumKit instance
+document.addEventListener('DOMContentLoaded', function() {
+    const drumKit = new DrumKit();
+
+    // Start audio context on first user interaction
+    document.addEventListener('click', function() {
+        if (drumKit.audioContext && drumKit.audioContext.state === 'suspended') {
+            drumKit.audioContext.resume();
+        }
+    }, { once: true });
+
+    drumKit.pads.forEach((pad, index) => {
+        pad.addEventListener('click', drumKit.activePad);
+        pad.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                drumKit.activePad.call(this);
+            }
+        });
+        pad.addEventListener('animationend', function () {
+            this.style.animation = '';
+            this.classList.remove('active-step');
+        });
+    });
+    drumKit.playBtn.addEventListener('click', function () {
+        drumKit.updateBtn();
+        drumKit.start();
+    });
+    drumKit.selects.forEach(select => {
+        select.addEventListener('change', function (e) {
+            drumKit.changeSound(e);
+        });
+    });
+    drumKit.muteBtn.forEach(btn => {
+        btn.addEventListener('click', function (e) {
+            drumKit.mute(e);
+        });
+    });
+    drumKit.tempoSlider.addEventListener('input', function (e) {
+        drumKit.changeTempo(e);
+    });
+    drumKit.tempoSlider.addEventListener('change', function (e) {
+        drumKit.updateTempo(e);
+    });
+    if (drumKit.recordBtn) {
+        drumKit.recordBtn.addEventListener('click', function () {
+            drumKit.toggleRecording();
+        });
+    }
+});
+</script>
+</body>
+</html>
