@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151c">
+  <title>VoiceFollow Teleprompter</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #10151c;
+      color: #f3f5f7;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(37, 91, 108, 0.28), transparent 55%),
+        #10151c;
+    }
+
+    button,
+    textarea,
+    input {
+      font: inherit;
+    }
+
+    button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      padding: 0 20px;
+      color: #081315;
+      background: #72e0c1;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #94f0d4;
+    }
+
+    button:focus-visible,
+    textarea:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #a8c7ff;
+      outline-offset: 3px;
+    }
+
+    .secondary-button {
+      color: #f3f5f7;
+      background: #2a333e;
+    }
+
+    .secondary-button:hover {
+      background: #394653;
+    }
+
+    .page {
+      width: min(100% - 32px, 920px);
+      margin: 0 auto;
+      padding: 38px 0 48px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #72e0c1;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      letter-spacing: -0.045em;
+    }
+
+    .intro {
+      max-width: 620px;
+      margin: 12px 0 28px;
+      color: #bac4ce;
+      line-height: 1.6;
+    }
+
+    .panel {
+      border: 1px solid #303a46;
+      border-radius: 20px;
+      padding: clamp(18px, 4vw, 30px);
+      background: rgba(25, 32, 41, 0.94);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 280px;
+      resize: vertical;
+      border: 1px solid #3b4653;
+      border-radius: 12px;
+      padding: 16px;
+      color: #f3f5f7;
+      background: #111820;
+      line-height: 1.6;
+    }
+
+    textarea::placeholder {
+      color: #82909d;
+    }
+
+    .settings {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 28px;
+      margin: 22px 0;
+    }
+
+    .setting-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .setting-value {
+      color: #aab8c5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #72e0c1;
+    }
+
+    .hint,
+    .error {
+      margin: 16px 0 0;
+      color: #aab8c5;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .error {
+      color: #ffb4a9;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .reading-view {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      background: #080c10;
+    }
+
+    .reading-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+    }
+
+    .reading-toolbar button {
+      min-height: 44px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #d7e0e7;
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+
+    .status-dot {
+      width: 11px;
+      height: 11px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: #80909c;
+    }
+
+    .status[data-state="speaking"] .status-dot {
+      background: #72e0c1;
+      box-shadow: 0 0 14px rgba(114, 224, 193, 0.65);
+    }
+
+    .status[data-state="error"] .status-dot {
+      background: #ff796c;
+    }
+
+    .volume-track {
+      width: min(160px, 24vw);
+      height: 7px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #26313b;
+    }
+
+    .volume-level {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: #72e0c1;
+      transition: width 80ms linear;
+    }
+
+    .reader-viewport {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: 1px solid #26313b;
+      border-radius: 16px;
+      padding: clamp(24px, 6vw, 72px);
+      background: #0e141a;
+      scrollbar-color: #526170 #0e141a;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .reader-text {
+      width: min(100%, 980px);
+      min-height: 100%;
+      margin: 0 auto;
+      color: #f7f8fa;
+      font-size: var(--reader-font-size, 48px);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .reading-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 12px;
+      color: #9eabb7;
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 600px) {
+      .page {
+        padding-top: 28px;
+      }
+
+      .settings {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .reading-toolbar {
+        align-items: flex-start;
+      }
+
+      .status {
+        flex-wrap: wrap;
+      }
+
+      .volume-track {
+        width: 76px;
+      }
+
+      .reader-viewport {
+        padding: 24px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" id="setupView">
+    <p class="eyebrow">Voice-following teleprompter</p>
+    <h1>Speak naturally.<br>Let the text follow.</h1>
+    <p class="intro">Paste your talk, set a comfortable reading speed, then start listening. The page detects voice activity locally and pauses scrolling during silence.</p>
+
+    <section class="panel" aria-labelledby="scriptLabel">
+      <label id="scriptLabel" for="scriptInput">Your script</label>
+      <textarea id="scriptInput" placeholder="Paste or type your talk here…"></textarea>
+
+      <div class="settings">
+        <div>
+          <div class="setting-heading">
+            <label for="speedInput">Scroll speed</label>
+            <span class="setting-value" id="speedValue">42 px/s</span>
+          </div>
+          <input id="speedInput" type="range" min="10" max="120" value="42">
+        </div>
+        <div>
+          <div class="setting-heading">
+            <label for="sensitivityInput">Voice sensitivity</label>
+            <span class="setting-value" id="sensitivityValue">65%</span>
+          </div>
+          <input id="sensitivityInput" type="range" min="0" max="100" value="65">
+        </div>
+      </div>
+
+      <button id="startButton" type="button">Start voice-following</button>
+      <p class="hint">Keep the tablet near you and speak at your normal volume. Adjust sensitivity if room noise triggers scrolling or your voice is not detected. Microphone access requires HTTPS or localhost.</p>
+      <p class="error hidden" id="setupError" role="alert"></p>
+    </section>
+  </main>
+
+  <section class="reading-view hidden" id="readingView" aria-label="Teleprompter">
+    <div class="reading-toolbar">
+      <div class="status" id="status" data-state="waiting" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">Waiting for your voice</span>
+        <span class="volume-track" aria-hidden="true"><span class="volume-level" id="volumeLevel"></span></span>
+      </div>
+      <button class="secondary-button" id="stopButton" type="button">Stop listening</button>
+    </div>
+    <div class="reader-viewport" id="readerViewport" tabindex="0" aria-label="Scrolling script">
+      <div class="reader-text" id="readerText"></div>
+    </div>
+    <div class="reading-footer">
+      <span>Scrolling pauses when you pause speaking.</span>
+      <span id="readingSpeed">42 px/s</span>
+    </div>
+  </section>
+
+  <script>
+    const setupView = document.querySelector("#setupView");
+    const readingView = document.querySelector("#readingView");
+    const scriptInput = document.querySelector("#scriptInput");
+    const speedInput = document.querySelector("#speedInput");
+    const speedValue = document.querySelector("#speedValue");
+    const sensitivityInput = document.querySelector("#sensitivityInput");
+    const sensitivityValue = document.querySelector("#sensitivityValue");
+    const startButton = document.querySelector("#startButton");
+    const stopButton = document.querySelector("#stopButton");
+    const setupError = document.querySelector("#setupError");
+    const readerViewport = document.querySelector("#readerViewport");
+    const readerText = document.querySelector("#readerText");
+    const status = document.querySelector("#status");
+    const statusText = document.querySelector("#statusText");
+    const volumeLevel = document.querySelector("#volumeLevel");
+    const readingSpeed = document.querySelector("#readingSpeed");
+
+    const silenceDelayMs = 850;
+    let audioContext;
+    let mediaStream;
+    let analyser;
+    let audioSamples;
+    let animationFrameId;
+    let lastFrameTime = 0;
+    let lastVoiceTime = 0;
+    let voiceDetected = false;
+
+    function setStatus(message, state) {
+      statusText.textContent = message;
+      status.dataset.state = state;
+    }
+
+    function updateSettings() {
+      const speed = Number(speedInput.value);
+      speedValue.textContent = `${speed} px/s`;
+      readingSpeed.textContent = `${speed} px/s`;
+    }
+
+    function updateSensitivityLabel() {
+      sensitivityValue.textContent = `${sensitivityInput.value}%`;
+    }
+
+    function getVoiceThreshold() {
+      return 0.08 - (Number(sensitivityInput.value) / 100) * 0.075;
+    }
+
+    function showSetupError(message) {
+      setupError.textContent = message;
+      setupError.classList.remove("hidden");
+    }
+
+    function clearSetupError() {
+      setupError.textContent = "";
+      setupError.classList.add("hidden");
+    }
+
+    function calculateVolume() {
+      analyser.getFloatTimeDomainData(audioSamples);
+      let sum = 0;
+      for (const sample of audioSamples) {
+        sum += sample * sample;
+      }
+      return Math.sqrt(sum / audioSamples.length);
+    }
+
+    function monitorVoice(timestamp) {
+      if (!analyser) {
+        return;
+      }
+
+      const volume = calculateVolume();
+      const meterPercent = Math.min(100, Math.round(volume * 900));
+      volumeLevel.style.width = `${meterPercent}%`;
+
+      if (volume >= getVoiceThreshold()) {
+        lastVoiceTime = timestamp;
+        if (!voiceDetected) {
+          voiceDetected = true;
+          setStatus("Speaking — scrolling", "speaking");
+        }
+      } else if (voiceDetected && timestamp - lastVoiceTime >= silenceDelayMs) {
+        voiceDetected = false;
+        setStatus("Paused — waiting for your voice", "waiting");
+      }
+
+      if (voiceDetected && lastFrameTime > 0) {
+        const elapsedSeconds = Math.min((timestamp - lastFrameTime) / 1000, 0.1);
+        readerViewport.scrollTop += Number(speedInput.value) * elapsedSeconds;
+        if (readerViewport.scrollTop + readerViewport.clientHeight >= readerViewport.scrollHeight - 1) {
+          voiceDetected = false;
+          setStatus("End of script", "waiting");
+        }
+      }
+
+      lastFrameTime = timestamp;
+      animationFrameId = requestAnimationFrame(monitorVoice);
+    }
+
+    async function stopListening() {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = undefined;
+      }
+      if (mediaStream) {
+        for (const track of mediaStream.getTracks()) {
+          track.stop();
+        }
+        mediaStream = undefined;
+      }
+      if (audioContext && audioContext.state !== "closed") {
+        await audioContext.close();
+      }
+      audioContext = undefined;
+      analyser = undefined;
+      audioSamples = undefined;
+      voiceDetected = false;
+      lastFrameTime = 0;
+      volumeLevel.style.width = "0";
+      readingView.classList.add("hidden");
+      setupView.classList.remove("hidden");
+    }
+
+    async function startListening() {
+      clearSetupError();
+      const script = scriptInput.value.trim();
+      if (!script) {
+        showSetupError("Paste or type your script before starting.");
+        scriptInput.focus();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showSetupError("Microphone access is unavailable in this browser. Open the page in a supported browser over HTTPS.");
+        return;
+      }
+
+      startButton.disabled = true;
+      startButton.textContent = "Requesting microphone…";
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          throw new Error("Audio activity detection is not supported by this browser.");
+        }
+        audioContext = new AudioContextClass();
+        await audioContext.resume();
+        const source = audioContext.createMediaStreamSource(mediaStream);
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 1024;
+        audioSamples = new Float32Array(analyser.fftSize);
+        source.connect(analyser);
+
+        readerText.textContent = script;
+        readerViewport.scrollTop = 0;
+        updateSettings();
+        setStatus("Waiting for your voice", "waiting");
+        setupView.classList.add("hidden");
+        readingView.classList.remove("hidden");
+        lastFrameTime = 0;
+        animationFrameId = requestAnimationFrame(monitorVoice);
+      } catch (error) {
+        if (mediaStream) {
+          for (const track of mediaStream.getTracks()) {
+            track.stop();
+          }
+          mediaStream = undefined;
+        }
+        if (audioContext && audioContext.state !== "closed") {
+          await audioContext.close();
+        }
+        audioContext = undefined;
+        analyser = undefined;
+        audioSamples = undefined;
+        const message = error.name === "NotAllowedError"
+          ? "Microphone permission was denied. Allow microphone access in your browser, then try again."
+          : error.name === "NotFoundError"
+            ? "No microphone was found. Connect a microphone and try again."
+            : error.message || "Could not start microphone activity detection.";
+        showSetupError(message);
+      } finally {
+        startButton.disabled = false;
+        startButton.textContent = "Start voice-following";
+      }
+    }
+
+    speedInput.addEventListener("input", updateSettings);
+    sensitivityInput.addEventListener("input", updateSensitivityLabel);
+    startButton.addEventListener("click", startListening);
+    stopButton.addEventListener("click", stopListening);
+
+    updateSettings();
+    updateSensitivityLabel();
+  </script>
+</body>
+</html>
