@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" id="metaThemeColor" content="#10151c">
   <title>Eze VoiceFollow Prompter</title>
+  <!-- Mammoth.js for client-side .docx import -->
+  <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
   <style>
     :root,
     [data-theme="dark"] {
@@ -83,7 +85,7 @@
       transition: background-color 180ms ease, color 180ms ease;
     }
 
-    button, textarea, input {
+    button, input {
       font: inherit;
     }
 
@@ -108,7 +110,7 @@
       transform: scale(0.98);
     }
 
-    button:focus-visible, textarea:focus-visible, input:focus-visible {
+    button:focus-visible, input:focus-visible, .script-editor:focus-visible {
       outline: 3px solid var(--focus-ring);
       outline-offset: 3px;
     }
@@ -179,7 +181,7 @@
 
     .script-header {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px 16px;
@@ -200,6 +202,45 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .format-buttons {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fmt-btn {
+      min-height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+      font-size: 0.9rem;
+    }
+
+    .fmt-btn:hover {
+      background: var(--btn-sec-hover);
+    }
+
+    .import-btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .text-link-btn {
       min-height: auto;
       padding: 4px 8px;
@@ -215,10 +256,12 @@
       color: var(--text-primary);
     }
 
-    textarea {
+    .script-editor {
       display: block;
       width: 100%;
       min-height: 240px;
+      max-height: 440px;
+      overflow-y: auto;
       resize: vertical;
       border: 1px solid var(--border-input);
       border-radius: 12px;
@@ -226,10 +269,22 @@
       color: var(--text-primary);
       background: var(--bg-input);
       line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
-    textarea::placeholder {
+    .script-editor:empty::before {
+      content: attr(data-placeholder);
       color: var(--placeholder);
+      pointer-events: none;
+    }
+
+    .script-editor p {
+      margin: 0 0 0.75em;
+    }
+
+    .script-editor p:last-child {
+      margin-bottom: 0;
     }
 
     .settings {
@@ -271,10 +326,6 @@
       font-size: 0.9rem;
       line-height: 1.5;
     }
-    .ep {margin: 12px 0 0;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      line-height: 1.25;}
 
     .error {
       color: var(--error-text);
@@ -408,10 +459,18 @@
       padding-bottom: 45vh;
       color: var(--text-reader);
       font-size: var(--reader-font-size, 52px);
-      font-weight: 500;
+      font-weight: 400;
       line-height: 1.55;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
+    }
+
+    .reader-text strong, .reader-text b {
+      font-weight: 800;
+    }
+
+    .reader-text p {
+      margin: 0 0 0.7em;
     }
 
     .reading-footer {
@@ -438,6 +497,22 @@
       .reader-viewport {
         padding: 22px 18px;
       }
+      .reading-toolbar {
+        align-items: center;
+      }
+      .status {
+        width: 100%;
+      }
+      .toolbar-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .control-readout {
+        min-width: 44px;
+      }
+      .reading-footer {
+        font-size: 0.78rem;
+      }
     }
   </style>
 </head>
@@ -447,7 +522,7 @@
       <div>
         <p class="eyebrow">Eze Voice-following Prompter</p>
         <h1>Speak naturally. Let the text follow.</h1>
-        <p class="intro">Paste your talk, adjust text size and reading speed, then start listening. Scrolling moves while you speak and pauses automatically during silence.</p>
+        <p class="intro">Paste formatted text, import a .docx/.html/.txt file, adjust size and speed, then start listening. Bold and italic styling carries directly into the prompter.</p>
       </div>
       <button class="secondary-button icon-pill" id="setupThemeToggle" type="button" aria-label="Switch color theme">
         <span id="setupThemeIcon">☀️</span>
@@ -464,7 +539,28 @@
         </div>
       </div>
 
-      <textarea id="scriptInput" placeholder="Paste or type your talk here…"></textarea>
+      <div class="editor-toolbar">
+        <div class="format-buttons" role="group" aria-label="Text formatting">
+          <button class="fmt-btn" type="button" id="boldBtn" title="Bold"><strong>B</strong></button>
+          <button class="fmt-btn" type="button" id="italicBtn" title="Italic"><em>I</em></button>
+          <button class="fmt-btn" type="button" id="underlineBtn" title="Underline"><u>U</u></button>
+        </div>
+
+        <div>
+          <input type="file" id="fileImportInput" accept=".docx,.html,.htm,.txt" class="hidden">
+          <button class="secondary-button import-btn" type="button" id="importFileBtn">Import file (.docx / .html / .txt)</button>
+        </div>
+      </div>
+
+      <div
+        id="scriptInput"
+        class="script-editor"
+        contenteditable="true"
+        role="textbox"
+        aria-multiline="true"
+        aria-placeholder="Paste your talk, type here, or import a file"
+        data-placeholder="Paste your talk (keeps bold & italic), type here, or import a file…"
+      ></div>
 
       <div class="settings">
         <div>
@@ -493,7 +589,7 @@
       </div>
 
       <button id="startButton" type="button">Start voice-following</button>
-      <p class="hint">Keep your tablet near you and speak at your normal volume. Your script and preferences save automatically in this browser.</p>
+      <p class="hint">Keep your tablet near you and speak at your normal volume. Your script, formatting, and preferences save automatically in this browser.</p>
       <p class="error hidden" id="setupError" role="alert"></p>
     </section>
   </main>
@@ -539,20 +635,22 @@
       <span>Drag text manually anytime to jump ahead or back.</span>
       <span id="progressReadout">0%</span>
     </div>
-    <p class="ep">
-        &copy; 2026 Eze Voice Prompt. All rights reserved.
-        <a class="home" href="index.html"> Home -></a>
-      </p>
   </section>
 
   <script>
-    const STORAGE_KEY = "voicefollow_teleprompter_v2";
+    const STORAGE_KEY = "voicefollow_teleprompter_v3";
 
     const setupView = document.querySelector("#setupView");
     const readingView = document.querySelector("#readingView");
     const scriptInput = document.querySelector("#scriptInput");
     const scriptStats = document.querySelector("#scriptStats");
     const clearScriptBtn = document.querySelector("#clearScriptBtn");
+
+    const boldBtn = document.querySelector("#boldBtn");
+    const italicBtn = document.querySelector("#italicBtn");
+    const underlineBtn = document.querySelector("#underlineBtn");
+    const importFileBtn = document.querySelector("#importFileBtn");
+    const fileImportInput = document.querySelector("#fileImportInput");
 
     const fontSizeInput = document.querySelector("#fontSizeInput");
     const fontSizeValue = document.querySelector("#fontSizeValue");
@@ -602,10 +700,75 @@
     let readingPaused = false;
     let currentTheme = "dark";
 
+    /* Keeps only safe rich-text tags (bold, italic, underline, paragraphs, breaks) */
+    function sanitizeRichHtml(rawHtml) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(rawHtml, "text/html");
+      const allowedTags = new Set(["B", "STRONG", "I", "EM", "U", "BR", "P", "DIV"]);
+
+      function cleanNode(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          return document.createTextNode(node.textContent);
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+          return document.createDocumentFragment();
+        }
+
+        const tag = node.tagName.toUpperCase();
+        if (tag === "SCRIPT" || tag === "STYLE") {
+          return document.createDocumentFragment();
+        }
+
+        const fragment = document.createDocumentFragment();
+        let wrapper = fragment;
+
+        if (allowedTags.has(tag)) {
+          wrapper = document.createElement(tag.toLowerCase());
+          fragment.appendChild(wrapper);
+        } else if (tag === "SPAN") {
+          const style = node.style;
+          const isBold = style.fontWeight === "bold" || Number(style.fontWeight) >= 600;
+          const isItalic = style.fontStyle === "italic";
+          const isUnderline = (style.textDecoration || "").includes("underline");
+          if (isBold) {
+            const strong = document.createElement("strong");
+            wrapper.appendChild(strong);
+            wrapper = strong;
+          }
+          if (isItalic) {
+            const em = document.createElement("em");
+            wrapper.appendChild(em);
+            wrapper = em;
+          }
+          if (isUnderline) {
+            const u = document.createElement("u");
+            wrapper.appendChild(u);
+            wrapper = u;
+          }
+        }
+
+        for (const child of node.childNodes) {
+          wrapper.appendChild(cleanNode(child));
+        }
+
+        if (tag === "LI" || tag === "H1" || tag === "H2" || tag === "H3") {
+          wrapper.appendChild(document.createElement("br"));
+        }
+
+        return fragment;
+      }
+
+      const container = document.createElement("div");
+      for (const child of doc.body.childNodes) {
+        container.appendChild(cleanNode(child));
+      }
+      return container.innerHTML;
+    }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          script: scriptInput.value,
+          scriptHtml: scriptInput.innerHTML,
           fontSize: Number(fontSizeInput.value),
           speed: Number(speedInput.value),
           sensitivity: Number(sensitivityInput.value),
@@ -616,10 +779,14 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("voicefollow_teleprompter_v2");
         if (!raw) return;
         const saved = JSON.parse(raw);
-        if (typeof saved.script === "string") scriptInput.value = saved.script;
+        if (typeof saved.scriptHtml === "string") {
+          scriptInput.innerHTML = sanitizeRichHtml(saved.scriptHtml);
+        } else if (typeof saved.script === "string") {
+          scriptInput.textContent = saved.script;
+        }
         if (typeof saved.fontSize === "number") fontSizeInput.value = saved.fontSize;
         if (typeof saved.speed === "number") speedInput.value = saved.speed;
         if (typeof saved.sensitivity === "number") sensitivityInput.value = saved.sensitivity;
@@ -666,7 +833,7 @@
     }
 
     function updateScriptStats() {
-      const text = scriptInput.value.trim();
+      const text = (scriptInput.innerText || "").trim();
       const words = text ? text.split(/\s+/).length : 0;
       const minutes = Math.max(words > 0 ? 1 : 0, Math.round(words / 145));
       scriptStats.textContent = `${words.toLocaleString()} word${words === 1 ? "" : "s"} • ~${minutes} min`;
@@ -701,6 +868,70 @@
       setupError.textContent = "";
       setupError.classList.add("hidden");
     }
+
+    /* Handle rich-text paste cleanly (strips messy fonts/colors, keeps B/I/U) */
+    scriptInput.addEventListener("paste", (event) => {
+      event.preventDefault();
+      const htmlData = event.clipboardData.getData("text/html");
+      const textData = event.clipboardData.getData("text/plain");
+      if (htmlData) {
+        document.execCommand("insertHTML", false, sanitizeRichHtml(htmlData));
+      } else {
+        document.execCommand("insertText", false, textData);
+      }
+      updateScriptStats();
+    });
+
+    /* Formatting toolbar buttons */
+    function applyFormat(command) {
+      scriptInput.focus();
+      document.execCommand(command, false, null);
+      updateScriptStats();
+    }
+    boldBtn.addEventListener("click", () => applyFormat("bold"));
+    italicBtn.addEventListener("click", () => applyFormat("italic"));
+    underlineBtn.addEventListener("click", () => applyFormat("underline"));
+
+    /* File import handler (.docx, .html, .txt) */
+    importFileBtn.addEventListener("click", () => fileImportInput.click());
+    fileImportInput.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      clearSetupError();
+
+      const lowerName = file.name.toLowerCase();
+      const reader = new FileReader();
+
+      if (lowerName.endsWith(".docx")) {
+        if (typeof mammoth === "undefined") {
+          showSetupError("Could not load the .docx reader. Make sure you are online, or import an .html/.txt file instead.");
+          return;
+        }
+        reader.onload = (e) => {
+          mammoth.convertToHtml({ arrayBuffer: e.target.result })
+            .then((result) => {
+              scriptInput.innerHTML = sanitizeRichHtml(result.value);
+              updateScriptStats();
+            })
+            .catch(() => showSetupError("Could not read this .docx file. Try exporting it as .html or .txt."));
+        };
+        reader.readAsArrayBuffer(file);
+      } else if (lowerName.endsWith(".html") || lowerName.endsWith(".htm")) {
+        reader.onload = (e) => {
+          scriptInput.innerHTML = sanitizeRichHtml(e.target.result);
+          updateScriptStats();
+        };
+        reader.readAsText(file);
+      } else {
+        reader.onload = (e) => {
+          scriptInput.textContent = e.target.result;
+          updateScriptStats();
+        };
+        reader.readAsText(file);
+      }
+
+      fileImportInput.value = "";
+    });
 
     async function requestWakeLock() {
       try {
@@ -755,6 +986,9 @@
 
         if (readerViewport.scrollTop + readerViewport.clientHeight >= readerViewport.scrollHeight - 2) {
           voiceDetected = false;
+          readingPaused = true;
+          pauseButton.textContent = "Resume";
+          pauseButton.setAttribute("aria-pressed", "true");
           setStatus("End of script", "waiting");
         }
       }
@@ -794,9 +1028,9 @@
 
     async function startListening() {
       clearSetupError();
-      const script = scriptInput.value.trim();
-      if (!script) {
-        showSetupError("Paste or type your script before starting.");
+      const plainText = (scriptInput.innerText || "").trim();
+      if (!plainText) {
+        showSetupError("Paste, type, or import your script before starting.");
         scriptInput.focus();
         return;
       }
@@ -829,7 +1063,7 @@
         audioSamples = new Float32Array(analyser.fftSize);
         source.connect(analyser);
 
-        readerText.textContent = script;
+        readerText.innerHTML = sanitizeRichHtml(scriptInput.innerHTML);
         readerViewport.scrollTop = 0;
         updateScrollProgress();
         readingPaused = false;
@@ -861,6 +1095,10 @@
           ? "Microphone permission was denied. Allow microphone access in your browser, then try again."
           : error.name === "NotFoundError"
           ? "No microphone was found. Connect a microphone and try again."
+          : error.name === "NotReadableError"
+          ? "Your microphone is busy or unavailable. Close other apps using it, then try again."
+          : error.name === "SecurityError"
+          ? "Microphone access is blocked. Open this page over HTTPS or localhost and allow microphone access."
           : error.message || "Could not start microphone activity detection.";
         showSetupError(message);
       } finally {
@@ -883,7 +1121,7 @@
     sensitivityInput.addEventListener("input", updateSensitivityLabel);
     scriptInput.addEventListener("input", updateScriptStats);
     clearScriptBtn.addEventListener("click", () => {
-      scriptInput.value = "";
+      scriptInput.innerHTML = "";
       updateScriptStats();
       scriptInput.focus();
     });
