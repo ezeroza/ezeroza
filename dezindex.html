@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" id="metaThemeColor" content="#10151c">
+  <title>Eze VoiceFollow Prompter</title>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-page: #10151c;
+      --bg-glow: rgba(37, 91, 108, 0.28);
+      --bg-panel: rgba(25, 32, 41, 0.96);
+      --bg-input: #111820;
+      --bg-reader-shell: #080c10;
+      --bg-reader-card: #0e141a;
+      --border-subtle: #303a46;
+      --border-input: #3b4653;
+      --text-primary: #f3f5f7;
+      --text-reader: #f7f8fa;
+      --text-secondary: #bac4ce;
+      --text-muted: #9eabb7;
+      --placeholder: #82909d;
+      --accent: #72e0c1;
+      --accent-hover: #94f0d4;
+      --accent-text: #081315;
+      --btn-sec-bg: #2a333e;
+      --btn-sec-hover: #394653;
+      --btn-sec-text: #f3f5f7;
+      --track-bg: #26313b;
+      --focus-ring: #a8c7ff;
+      --error-text: #ffb4a9;
+      --error-dot: #ff796c;
+      --shadow-panel: 0 24px 70px rgba(0, 0, 0, 0.28);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-page: #f2f4f7;
+      --bg-glow: rgba(13, 148, 136, 0.12);
+      --bg-panel: #ffffff;
+      --bg-input: #f8fafc;
+      --bg-reader-shell: #eef1f5;
+      --bg-reader-card: #fdfdfb;
+      --border-subtle: #d5dce4;
+      --border-input: #bcc6d2;
+      --text-primary: #111827;
+      --text-reader: #111827;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --placeholder: #94a3b8;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-text: #ffffff;
+      --btn-sec-bg: #e2e8f0;
+      --btn-sec-hover: #cbd5e1;
+      --btn-sec-text: #0f172a;
+      --track-bg: #cbd5e1;
+      --focus-ring: #0284c7;
+      --error-text: #b91c1c;
+      --error-dot: #dc2626;
+      --shadow-panel: 0 16px 48px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(ellipse at 50% -20%, var(--bg-glow), transparent 55%), var(--bg-page);
+      color: var(--text-primary);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    button, textarea, input {
+      font: inherit;
+    }
+
+    button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      padding: 0 20px;
+      color: var(--accent-text);
+      background: var(--accent);
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 140ms ease, transform 80ms ease;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:focus-visible, textarea:focus-visible, input:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    .secondary-button {
+      color: var(--btn-sec-text);
+      background: var(--btn-sec-bg);
+    }
+
+    .secondary-button:hover {
+      background: var(--btn-sec-hover);
+    }
+
+    .icon-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 14px;
+      min-height: 44px;
+      font-size: 0.92rem;
+    }
+
+    .page {
+      width: min(100% - 32px, 940px);
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.85rem, 4.5vw, 2.8rem);
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+
+    .intro {
+      max-width: 640px;
+      margin: 10px 0 0;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .panel {
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: clamp(18px, 3.5vw, 28px);
+      background: var(--bg-panel);
+      box-shadow: var(--shadow-panel);
+    }
+
+    .script-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-bottom: 10px;
+    }
+
+    .script-header label {
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .script-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-link-btn {
+      min-height: auto;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .text-link-btn:hover {
+      background: var(--btn-sec-bg);
+      color: var(--text-primary);
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 240px;
+      resize: vertical;
+      border: 1px solid var(--border-input);
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      line-height: 1.6;
+    }
+
+    textarea::placeholder {
+      color: var(--placeholder);
+    }
+
+    .settings {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 24px;
+      margin: 20px 0 22px;
+    }
+
+    .setting-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 0.94rem;
+    }
+
+    .setting-heading label {
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .setting-value {
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 28px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .hint, .error {
+      margin: 14px 0 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .error {
+      color: var(--error-text);
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Full-Screen Reading View */
+    .reading-view {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      background: var(--bg-reader-shell);
+      z-index: 50;
+    }
+
+    .reading-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      padding-bottom: 12px;
+    }
+
+    .reading-toolbar button {
+      min-height: 44px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+
+    .status-dot {
+      width: 11px;
+      height: 11px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .status[data-state="speaking"] .status-dot {
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .status[data-state="error"] .status-dot {
+      background: var(--error-dot);
+    }
+
+    .volume-track {
+      width: min(140px, 22vw);
+      height: 8px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--track-bg);
+    }
+
+    .volume-level {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width 80ms linear;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--btn-sec-bg);
+      border-radius: 12px;
+      padding: 2px;
+    }
+
+    .control-group button {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--btn-sec-text);
+      font-size: 0.95rem;
+    }
+
+    .control-group button:hover {
+      background: var(--btn-sec-hover);
+    }
+
+    .control-readout {
+      padding: 0 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-width: 52px;
+      text-align: center;
+    }
+
+    .reader-viewport {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: clamp(24px, 5vw, 64px);
+      background: var(--bg-reader-card);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .reader-text {
+      width: min(100%, 1040px);
+      min-height: 100%;
+      margin: 0 auto;
+      padding-bottom: 45vh;
+      color: var(--text-reader);
+      font-size: var(--reader-font-size, 52px);
+      font-weight: 500;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .reading-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-top: 10px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 760px) {
+      .settings {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .topbar {
+        flex-direction: column;
+      }
+      .volume-track {
+        width: 80px;
+      }
+      .reader-viewport {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" id="setupView">
+    <div class="topbar">
+      <div>
+        <p class="eyebrow">Eze Voice-following Prompter</p>
+        <h1>Speak naturally. Let the text follow.</h1>
+        <p class="intro">Paste your talk, adjust text size and reading speed, then start listening. Scrolling moves while you speak and pauses automatically during silence.</p>
+      </div>
+      <button class="secondary-button icon-pill" id="setupThemeToggle" type="button" aria-label="Switch color theme">
+        <span id="setupThemeIcon">☀️</span>
+        <span id="setupThemeLabel">Light mode</span>
+      </button>
+    </div>
+
+    <section class="panel" aria-labelledby="scriptLabel">
+      <div class="script-header">
+        <label id="scriptLabel" for="scriptInput">Your script</label>
+        <div class="script-meta">
+          <span id="scriptStats">0 words • ~0 min</span>
+          <button class="text-link-btn" id="clearScriptBtn" type="button">Clear</button>
+        </div>
+      </div>
+
+      <textarea id="scriptInput" placeholder="Paste or type your talk here…"></textarea>
+
+      <div class="settings">
+        <div>
+          <div class="setting-heading">
+            <label for="fontSizeInput">Text size</label>
+            <span class="setting-value" id="fontSizeValue">52 px</span>
+          </div>
+          <input id="fontSizeInput" type="range" min="28" max="96" step="2" value="52">
+        </div>
+
+        <div>
+          <div class="setting-heading">
+            <label for="speedInput">Scroll speed</label>
+            <span class="setting-value" id="speedValue">42 px/s</span>
+          </div>
+          <input id="speedInput" type="range" min="10" max="120" value="42">
+        </div>
+
+        <div>
+          <div class="setting-heading">
+            <label for="sensitivityInput">Voice sensitivity</label>
+            <span class="setting-value" id="sensitivityValue">65%</span>
+          </div>
+          <input id="sensitivityInput" type="range" min="0" max="100" value="65">
+        </div>
+      </div>
+
+      <button id="startButton" type="button">Start voice-following</button>
+      <p class="hint">Keep your tablet near you and speak at your normal volume. Your script and preferences save automatically in this browser.</p>
+      <p class="error hidden" id="setupError" role="alert"></p>
+    </section>
+  </main>
+
+  <section class="reading-view hidden" id="readingView" aria-label="Teleprompter">
+    <div class="reading-toolbar">
+      <div class="status" id="status" data-state="waiting" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">Waiting for your voice</span>
+        <span class="volume-track" aria-hidden="true"><span class="volume-level" id="volumeLevel"></span></span>
+      </div>
+
+      <div class="toolbar-controls">
+        <div class="control-group" role="group" aria-label="Text size">
+          <button id="fontDownBtn" type="button" aria-label="Decrease text size">A−</button>
+          <span class="control-readout" id="readerFontReadout">52px</span>
+          <button id="fontUpBtn" type="button" aria-label="Increase text size">A+</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Scroll speed">
+          <button id="speedDownBtn" type="button" aria-label="Decrease scroll speed">−</button>
+          <span class="control-readout" id="readerSpeedReadout">42 px/s</span>
+          <button id="speedUpBtn" type="button" aria-label="Increase scroll speed">+</button>
+        </div>
+
+        <button class="secondary-button" id="pauseButton" type="button" aria-pressed="false">Pause</button>
+        <button class="secondary-button" id="resetButton" type="button">Top</button>
+
+        <button class="secondary-button icon-pill" id="readerThemeToggle" type="button" aria-label="Switch color theme">
+          <span id="readerThemeIcon">☀️</span>
+          <span id="readerThemeLabel">Light</span>
+        </button>
+
+        <button class="secondary-button" id="stopButton" type="button">Stop</button>
+      </div>
+    </div>
+
+    <div class="reader-viewport" id="readerViewport" tabindex="0" aria-label="Scrolling script">
+      <div class="reader-text" id="readerText"></div>
+    </div>
+
+    <div class="reading-footer">
+      <span>Drag text manually anytime to jump ahead or back.</span>
+      <span id="progressReadout">0%</span>
+    </div>
+  </section>
+
+  <script>
+    const STORAGE_KEY = "voicefollow_teleprompter_v2";
+
+    const setupView = document.querySelector("#setupView");
+    const readingView = document.querySelector("#readingView");
+    const scriptInput = document.querySelector("#scriptInput");
+    const scriptStats = document.querySelector("#scriptStats");
+    const clearScriptBtn = document.querySelector("#clearScriptBtn");
+
+    const fontSizeInput = document.querySelector("#fontSizeInput");
+    const fontSizeValue = document.querySelector("#fontSizeValue");
+    const readerFontReadout = document.querySelector("#readerFontReadout");
+    const fontDownBtn = document.querySelector("#fontDownBtn");
+    const fontUpBtn = document.querySelector("#fontUpBtn");
+
+    const speedInput = document.querySelector("#speedInput");
+    const speedValue = document.querySelector("#speedValue");
+    const readerSpeedReadout = document.querySelector("#readerSpeedReadout");
+    const speedDownBtn = document.querySelector("#speedDownBtn");
+    const speedUpBtn = document.querySelector("#speedUpBtn");
+
+    const sensitivityInput = document.querySelector("#sensitivityInput");
+    const sensitivityValue = document.querySelector("#sensitivityValue");
+
+    const setupThemeToggle = document.querySelector("#setupThemeToggle");
+    const setupThemeIcon = document.querySelector("#setupThemeIcon");
+    const setupThemeLabel = document.querySelector("#setupThemeLabel");
+    const readerThemeToggle = document.querySelector("#readerThemeToggle");
+    const readerThemeIcon = document.querySelector("#readerThemeIcon");
+    const readerThemeLabel = document.querySelector("#readerThemeLabel");
+    const metaThemeColor = document.querySelector("#metaThemeColor");
+
+    const startButton = document.querySelector("#startButton");
+    const stopButton = document.querySelector("#stopButton");
+    const pauseButton = document.querySelector("#pauseButton");
+    const resetButton = document.querySelector("#resetButton");
+    const setupError = document.querySelector("#setupError");
+    const readerViewport = document.querySelector("#readerViewport");
+    const readerText = document.querySelector("#readerText");
+    const status = document.querySelector("#status");
+    const statusText = document.querySelector("#statusText");
+    const volumeLevel = document.querySelector("#volumeLevel");
+    const progressReadout = document.querySelector("#progressReadout");
+
+    const silenceDelayMs = 850;
+    let audioContext;
+    let mediaStream;
+    let analyser;
+    let audioSamples;
+    let animationFrameId;
+    let wakeLock = null;
+    let lastFrameTime = 0;
+    let lastVoiceTime = 0;
+    let voiceDetected = false;
+    let readingPaused = false;
+    let currentTheme = "dark";
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          script: scriptInput.value,
+          fontSize: Number(fontSizeInput.value),
+          speed: Number(speedInput.value),
+          sensitivity: Number(sensitivityInput.value),
+          theme: currentTheme
+        }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (typeof saved.script === "string") scriptInput.value = saved.script;
+        if (typeof saved.fontSize === "number") fontSizeInput.value = saved.fontSize;
+        if (typeof saved.speed === "number") speedInput.value = saved.speed;
+        if (typeof saved.sensitivity === "number") sensitivityInput.value = saved.sensitivity;
+        if (saved.theme === "light" || saved.theme === "dark") currentTheme = saved.theme;
+      } catch (_) {}
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.dataset.theme = theme;
+      const isDark = theme === "dark";
+      metaThemeColor.content = isDark ? "#10151c" : "#f2f4f7";
+      setupThemeIcon.textContent = isDark ? "☀️" : "🌙";
+      setupThemeLabel.textContent = isDark ? "Light mode" : "Dark mode";
+      readerThemeIcon.textContent = isDark ? "☀️" : "🌙";
+      readerThemeLabel.textContent = isDark ? "Light" : "Dark";
+      saveState();
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme === "dark" ? "light" : "dark");
+    }
+
+    function setFontSize(px) {
+      const clamped = Math.max(28, Math.min(96, Number(px)));
+      fontSizeInput.value = clamped;
+      fontSizeValue.textContent = `${clamped} px`;
+      readerFontReadout.textContent = `${clamped}px`;
+      readerText.style.setProperty("--reader-font-size", `${clamped}px`);
+      saveState();
+    }
+
+    function setSpeed(pxPerSec) {
+      const clamped = Math.max(10, Math.min(120, Number(pxPerSec)));
+      speedInput.value = clamped;
+      speedValue.textContent = `${clamped} px/s`;
+      readerSpeedReadout.textContent = `${clamped} px/s`;
+      saveState();
+    }
+
+    function updateSensitivityLabel() {
+      sensitivityValue.textContent = `${sensitivityInput.value}%`;
+      saveState();
+    }
+
+    function updateScriptStats() {
+      const text = scriptInput.value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const minutes = Math.max(words > 0 ? 1 : 0, Math.round(words / 145));
+      scriptStats.textContent = `${words.toLocaleString()} word${words === 1 ? "" : "s"} • ~${minutes} min`;
+      saveState();
+    }
+
+    function updateScrollProgress() {
+      const maxScroll = readerViewport.scrollHeight - readerViewport.clientHeight;
+      if (maxScroll <= 0) {
+        progressReadout.textContent = "100%";
+        return;
+      }
+      const pct = Math.min(100, Math.max(0, Math.round((readerViewport.scrollTop / maxScroll) * 100)));
+      progressReadout.textContent = `${pct}%`;
+    }
+
+    function setStatus(message, state) {
+      statusText.textContent = message;
+      status.dataset.state = state;
+    }
+
+    function getVoiceThreshold() {
+      return 0.08 - (Number(sensitivityInput.value) / 100) * 0.075;
+    }
+
+    function showSetupError(message) {
+      setupError.textContent = message;
+      setupError.classList.remove("hidden");
+    }
+
+    function clearSetupError() {
+      setupError.textContent = "";
+      setupError.classList.add("hidden");
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch (_) {}
+    }
+
+    async function releaseWakeLock() {
+      if (wakeLock) {
+        try {
+          await wakeLock.release();
+        } catch (_) {}
+        wakeLock = null;
+      }
+    }
+
+    function calculateVolume() {
+      analyser.getFloatTimeDomainData(audioSamples);
+      let sum = 0;
+      for (const sample of audioSamples) {
+        sum += sample * sample;
+      }
+      return Math.sqrt(sum / audioSamples.length);
+    }
+
+    function monitorVoice(timestamp) {
+      if (!analyser) return;
+
+      const volume = calculateVolume();
+      const meterPercent = Math.min(100, Math.round(volume * 900));
+      volumeLevel.style.width = `${meterPercent}%`;
+
+      if (readingPaused) {
+        lastVoiceTime = timestamp;
+      } else if (volume >= getVoiceThreshold()) {
+        lastVoiceTime = timestamp;
+        if (!voiceDetected) {
+          voiceDetected = true;
+          setStatus("Speaking — scrolling", "speaking");
+        }
+      } else if (voiceDetected && timestamp - lastVoiceTime >= silenceDelayMs) {
+        voiceDetected = false;
+        setStatus("Paused — waiting for your voice", "waiting");
+      }
+
+      if (voiceDetected && lastFrameTime > 0) {
+        const elapsedSeconds = Math.min((timestamp - lastFrameTime) / 1000, 0.1);
+        readerViewport.scrollTop += Number(speedInput.value) * elapsedSeconds;
+        updateScrollProgress();
+
+        if (readerViewport.scrollTop + readerViewport.clientHeight >= readerViewport.scrollHeight - 2) {
+          voiceDetected = false;
+          setStatus("End of script", "waiting");
+        }
+      }
+
+      lastFrameTime = timestamp;
+      animationFrameId = requestAnimationFrame(monitorVoice);
+    }
+
+    async function stopListening() {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = undefined;
+      }
+      if (mediaStream) {
+        for (const track of mediaStream.getTracks()) {
+          track.stop();
+        }
+        mediaStream = undefined;
+      }
+      if (audioContext && audioContext.state !== "closed") {
+        await audioContext.close();
+      }
+      audioContext = undefined;
+      analyser = undefined;
+      audioSamples = undefined;
+      voiceDetected = false;
+      readingPaused = false;
+      pauseButton.textContent = "Pause";
+      pauseButton.setAttribute("aria-pressed", "false");
+      lastFrameTime = 0;
+      volumeLevel.style.width = "0";
+      await releaseWakeLock();
+
+      readingView.classList.add("hidden");
+      setupView.classList.remove("hidden");
+    }
+
+    async function startListening() {
+      clearSetupError();
+      const script = scriptInput.value.trim();
+      if (!script) {
+        showSetupError("Paste or type your script before starting.");
+        scriptInput.focus();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showSetupError("Microphone access is unavailable in this browser. Open the page over HTTPS or localhost.");
+        return;
+      }
+
+      startButton.disabled = true;
+      startButton.textContent = "Requesting microphone…";
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          throw new Error("Audio activity detection is not supported by this browser.");
+        }
+
+        audioContext = new AudioContextClass();
+        await audioContext.resume();
+        const source = audioContext.createMediaStreamSource(mediaStream);
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 1024;
+        audioSamples = new Float32Array(analyser.fftSize);
+        source.connect(analyser);
+
+        readerText.textContent = script;
+        readerViewport.scrollTop = 0;
+        updateScrollProgress();
+        readingPaused = false;
+        pauseButton.textContent = "Pause";
+        pauseButton.setAttribute("aria-pressed", "false");
+        setStatus("Waiting for your voice", "waiting");
+
+        setupView.classList.add("hidden");
+        readingView.classList.remove("hidden");
+        await requestWakeLock();
+
+        lastFrameTime = 0;
+        animationFrameId = requestAnimationFrame(monitorVoice);
+      } catch (error) {
+        if (mediaStream) {
+          for (const track of mediaStream.getTracks()) {
+            track.stop();
+          }
+          mediaStream = undefined;
+        }
+        if (audioContext && audioContext.state !== "closed") {
+          await audioContext.close();
+        }
+        audioContext = undefined;
+        analyser = undefined;
+        audioSamples = undefined;
+
+        const message = error.name === "NotAllowedError"
+          ? "Microphone permission was denied. Allow microphone access in your browser, then try again."
+          : error.name === "NotFoundError"
+          ? "No microphone was found. Connect a microphone and try again."
+          : error.message || "Could not start microphone activity detection.";
+        showSetupError(message);
+      } finally {
+        startButton.disabled = false;
+        startButton.textContent = "Start voice-following";
+      }
+    }
+
+    setupThemeToggle.addEventListener("click", toggleTheme);
+    readerThemeToggle.addEventListener("click", toggleTheme);
+
+    fontSizeInput.addEventListener("input", () => setFontSize(fontSizeInput.value));
+    fontDownBtn.addEventListener("click", () => setFontSize(Number(fontSizeInput.value) - 4));
+    fontUpBtn.addEventListener("click", () => setFontSize(Number(fontSizeInput.value) + 4));
+
+    speedInput.addEventListener("input", () => setSpeed(speedInput.value));
+    speedDownBtn.addEventListener("click", () => setSpeed(Number(speedInput.value) - 5));
+    speedUpBtn.addEventListener("click", () => setSpeed(Number(speedInput.value) + 5));
+
+    sensitivityInput.addEventListener("input", updateSensitivityLabel);
+    scriptInput.addEventListener("input", updateScriptStats);
+    clearScriptBtn.addEventListener("click", () => {
+      scriptInput.value = "";
+      updateScriptStats();
+      scriptInput.focus();
+    });
+
+    readerViewport.addEventListener("scroll", updateScrollProgress, { passive: true });
+    startButton.addEventListener("click", startListening);
+    stopButton.addEventListener("click", stopListening);
+
+    pauseButton.addEventListener("click", () => {
+      readingPaused = !readingPaused;
+      pauseButton.textContent = readingPaused ? "Resume" : "Pause";
+      pauseButton.setAttribute("aria-pressed", String(readingPaused));
+      voiceDetected = false;
+      setStatus(
+        readingPaused ? "Paused manually" : "Waiting for your voice",
+        "waiting"
+      );
+    });
+
+    resetButton.addEventListener("click", () => {
+      readerViewport.scrollTop = 0;
+      updateScrollProgress();
+      readingPaused = true;
+      voiceDetected = false;
+      pauseButton.textContent = "Resume";
+      pauseButton.setAttribute("aria-pressed", "true");
+      setStatus("At top — paused", "waiting");
+      readerViewport.focus();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (readingView.classList.contains("hidden")) return;
+      if (event.target instanceof HTMLButtonElement) return;
+
+      if (event.code === "Space") {
+        event.preventDefault();
+        pauseButton.click();
+      } else if (event.key.toLowerCase() === "r") {
+        resetButton.click();
+      } else if (event.key.toLowerCase() === "e") {
+        stopListening();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !readingView.classList.contains("hidden")) {
+        requestWakeLock();
+      }
+    });
+
+    loadState();
+    applyTheme(currentTheme);
+    setFontSize(fontSizeInput.value);
+    setSpeed(speedInput.value);
+    updateSensitivityLabel();
+    updateScriptStats();
+  </script>
+</body>
+</html>
