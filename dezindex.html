@@ -2,70 +2,134 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" id="metaThemeColor" content="#10151c">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" id="metaThemeColor" content="#0d1218">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Eze VoiceFollow Prompter</title>
-  <!-- Mammoth.js for client-side .docx import -->
-  <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
   <style>
     :root,
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg-page: #10151c;
-      --bg-glow: rgba(37, 91, 108, 0.28);
-      --bg-panel: rgba(25, 32, 41, 0.96);
-      --bg-input: #111820;
-      --bg-reader-shell: #080c10;
-      --bg-reader-card: #0e141a;
-      --border-subtle: #303a46;
-      --border-input: #3b4653;
-      --text-primary: #f3f5f7;
-      --text-reader: #f7f8fa;
-      --text-secondary: #bac4ce;
-      --text-muted: #9eabb7;
-      --placeholder: #82909d;
-      --accent: #72e0c1;
-      --accent-hover: #94f0d4;
-      --accent-text: #081315;
-      --btn-sec-bg: #2a333e;
-      --btn-sec-hover: #394653;
-      --btn-sec-text: #f3f5f7;
-      --track-bg: #26313b;
-      --focus-ring: #a8c7ff;
+      --bg-page: #0d1218;
+      --bg-glow: rgba(45, 138, 130, 0.22);
+      --bg-panel: rgba(21, 29, 38, 0.96);
+      --bg-elevated: #1c2633;
+      --bg-input: #0f161e;
+      --bg-reader-shell: #070b0f;
+      --bg-reader-card: #0c1218;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-input: rgba(148, 163, 184, 0.28);
+      --text-primary: #f1f5f9;
+      --text-reader: #f4f7fa;
+      --text-secondary: #b7c4d3;
+      --text-muted: #8b9bb0;
+      --placeholder: #68788d;
+      --accent: #5ce1bd;
+      --accent-hover: #7ef0d0;
+      --accent-soft: rgba(92, 225, 189, 0.14);
+      --accent-text: #061416;
+      --btn-sec-bg: #232e3b;
+      --btn-sec-hover: #303e4f;
+      --btn-sec-text: #eef2f6;
+      --track-bg: #212c38;
+      --focus-ring: #93c5fd;
+      --guide-band: rgba(92, 225, 189, 0.085);
+      --guide-border: rgba(92, 225, 189, 0.34);
+      --mark-bg: rgba(250, 204, 21, 0.26);
+      --mark-text: #fef08a;
+      --cue-bg: rgba(92, 225, 189, 0.16);
+      --cue-border: rgba(92, 225, 189, 0.42);
+      --cue-text: #86f4d7;
+      --warn-text: #fcd34d;
+      --warn-dot: #f59e0b;
       --error-text: #ffb4a9;
-      --error-dot: #ff796c;
-      --shadow-panel: 0 24px 70px rgba(0, 0, 0, 0.28);
+      --error-dot: #ff6b6b;
+      --shadow-panel: 0 24px 68px rgba(0, 0, 0, 0.36);
+      --shadow-popover: 0 18px 44px rgba(0, 0, 0, 0.52);
+    }
+
+    [data-theme="oled"] {
+      color-scheme: dark;
+      --bg-page: #000000;
+      --bg-glow: rgba(45, 138, 130, 0.10);
+      --bg-panel: #080b0e;
+      --bg-elevated: #11161c;
+      --bg-input: #030507;
+      --bg-reader-shell: #000000;
+      --bg-reader-card: #000000;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-input: rgba(148, 163, 184, 0.25);
+      --text-primary: #eaeff5;
+      --text-reader: #e6ecf2;
+      --text-secondary: #a6b4c4;
+      --text-muted: #7c8b9e;
+      --placeholder: #5c6a7d;
+      --accent: #4fd8b4;
+      --accent-hover: #73ebd0;
+      --accent-soft: rgba(79, 216, 180, 0.14);
+      --accent-text: #021210;
+      --btn-sec-bg: #141a21;
+      --btn-sec-hover: #212a34;
+      --btn-sec-text: #e6ecf2;
+      --track-bg: #171f27;
+      --focus-ring: #93c5fd;
+      --guide-band: rgba(79, 216, 180, 0.08);
+      --guide-border: rgba(79, 216, 180, 0.36);
+      --mark-bg: rgba(250, 204, 21, 0.24);
+      --mark-text: #fde68a;
+      --cue-bg: rgba(79, 216, 180, 0.14);
+      --cue-border: rgba(79, 216, 180, 0.38);
+      --cue-text: #7ef0d0;
+      --warn-text: #fcd34d;
+      --warn-dot: #f59e0b;
+      --error-text: #ffb4a9;
+      --error-dot: #ff6b6b;
+      --shadow-panel: 0 24px 68px rgba(0, 0, 0, 0.7);
+      --shadow-popover: 0 18px 44px rgba(0, 0, 0, 0.85);
     }
 
     [data-theme="light"] {
       color-scheme: light;
-      --bg-page: #f2f4f7;
-      --bg-glow: rgba(13, 148, 136, 0.12);
+      --bg-page: #f1f4f8;
+      --bg-glow: rgba(15, 118, 110, 0.10);
       --bg-panel: #ffffff;
+      --bg-elevated: #f8fafc;
       --bg-input: #f8fafc;
-      --bg-reader-shell: #eef1f5;
-      --bg-reader-card: #fdfdfb;
-      --border-subtle: #d5dce4;
-      --border-input: #bcc6d2;
-      --text-primary: #111827;
+      --bg-reader-shell: #eaedf2;
+      --bg-reader-card: #fcfcfa;
+      --border-subtle: #d8dfe8;
+      --border-input: #bec8d6;
+      --text-primary: #0f172a;
       --text-reader: #111827;
       --text-secondary: #475569;
       --text-muted: #64748b;
       --placeholder: #94a3b8;
       --accent: #0f766e;
       --accent-hover: #115e59;
+      --accent-soft: rgba(15, 118, 110, 0.10);
       --accent-text: #ffffff;
-      --btn-sec-bg: #e2e8f0;
-      --btn-sec-hover: #cbd5e1;
+      --btn-sec-bg: #e4e9f0;
+      --btn-sec-hover: #d5dde7;
       --btn-sec-text: #0f172a;
       --track-bg: #cbd5e1;
       --focus-ring: #0284c7;
+      --guide-band: rgba(15, 118, 110, 0.075);
+      --guide-border: rgba(15, 118, 110, 0.32);
+      --mark-bg: rgba(250, 204, 21, 0.45);
+      --mark-text: #111827;
+      --cue-bg: rgba(15, 118, 110, 0.10);
+      --cue-border: rgba(15, 118, 110, 0.32);
+      --cue-text: #0f766e;
+      --warn-text: #b45309;
+      --warn-dot: #d97706;
       --error-text: #b91c1c;
       --error-dot: #dc2626;
       --shadow-panel: 0 16px 48px rgba(15, 23, 42, 0.08);
+      --shadow-popover: 0 16px 40px rgba(15, 23, 42, 0.16);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -76,43 +140,69 @@
     body {
       margin: 0;
       min-width: 320px;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: radial-gradient(ellipse at 50% -20%, var(--bg-glow), transparent 55%), var(--bg-page);
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(ellipse at 50% -18%, var(--bg-glow), transparent 56%), var(--bg-page);
       color: var(--text-primary);
       font-synthesis: none;
       text-rendering: optimizeLegibility;
       transition: background-color 180ms ease, color 180ms ease;
     }
 
-    button, input {
+    button, input, select {
       font: inherit;
     }
 
-    button {
-      min-height: 48px;
-      border: 0;
-      border-radius: 12px;
-      padding: 0 20px;
-      color: var(--accent-text);
-      background: var(--accent);
-      font-weight: 750;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: background-color 140ms ease, transform 80ms ease;
+    svg.icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
-    button:hover {
+    button {
+      min-height: 46px;
+      border: 0;
+      border-radius: 12px;
+      padding: 0 18px;
+      color: var(--accent-text);
+      background: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 140ms ease, transform 80ms ease, opacity 160ms ease, border-color 140ms ease;
+    }
+
+    button:hover:not(:disabled) {
       background: var(--accent-hover);
     }
 
-    button:active {
+    button:active:not(:disabled) {
       transform: scale(0.98);
     }
 
-    button:focus-visible, input:focus-visible, .script-editor:focus-visible {
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible,
+    .script-editor:focus-visible,
+    .reader-viewport:focus-visible,
+    a:focus-visible {
       outline: 3px solid var(--focus-ring);
-      outline-offset: 3px;
+      outline-offset: 2px;
     }
 
     .secondary-button {
@@ -120,24 +210,51 @@
       background: var(--btn-sec-bg);
     }
 
-    .secondary-button:hover {
+    .secondary-button:hover:not(:disabled) {
       background: var(--btn-sec-hover);
     }
 
+    .ghost-button {
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .ghost-button:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: var(--btn-sec-bg);
+    }
+
     .icon-pill {
+      padding: 0 14px;
+      min-height: 42px;
+      font-size: 0.9rem;
+    }
+
+    .badge-count {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 0 14px;
-      min-height: 44px;
-      font-size: 0.92rem;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
     }
 
+    .hidden {
+      display: none !important;
+    }
+
+    /* Setup Layout */
     .page {
-      width: min(100% - 32px, 940px);
+      width: min(100% - 32px, 980px);
       margin: 0 auto;
-      padding: 28px 0 44px;
+      padding: max(24px, env(safe-area-inset-top)) 0 max(36px, env(safe-area-inset-bottom));
     }
 
     .topbar {
@@ -148,10 +265,18 @@
       margin-bottom: 18px;
     }
 
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .eyebrow {
       margin: 0 0 6px;
       color: var(--accent);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -159,47 +284,114 @@
 
     h1 {
       margin: 0;
-      font-size: clamp(1.85rem, 4.5vw, 2.8rem);
-      letter-spacing: -0.04em;
+      font-size: clamp(1.75rem, 4.2vw, 2.65rem);
+      letter-spacing: -0.035em;
       line-height: 1.1;
     }
 
     .intro {
-      max-width: 640px;
+      max-width: 650px;
       margin: 10px 0 0;
       color: var(--text-secondary);
       line-height: 1.55;
+      font-size: 0.96rem;
     }
 
     .panel {
       border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: clamp(18px, 3.5vw, 28px);
+      border-radius: 22px;
+      padding: clamp(18px, 3.2vw, 28px);
       background: var(--bg-panel);
       box-shadow: var(--shadow-panel);
     }
 
-    .script-header {
+    .talk-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px 16px;
-      margin-bottom: 10px;
+      gap: 10px 16px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .script-header label {
-      margin: 0;
-      font-weight: 700;
-    }
-
-    .script-meta {
+    .talk-title-wrap {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .talk-title-input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-left: -10px;
+      color: var(--text-primary);
+      font-size: 1.15rem;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .talk-title-input:hover {
+      border-color: var(--border-subtle);
+      background: var(--bg-input);
+    }
+
+    .talk-title-input:focus {
+      border-color: var(--accent);
+      background: var(--bg-input);
+    }
+
+    .talk-meta-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+    }
+
+    .script-stats {
       color: var(--text-muted);
-      font-size: 0.88rem;
+      font-size: 0.87rem;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
+    }
+
+    .target-time-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 4px 10px;
+    }
+
+    .target-time-wrap label {
+      font-weight: 650;
+      color: var(--text-muted);
+    }
+
+    .target-time-wrap select {
+      background: transparent;
+      border: 0;
+      color: var(--text-primary);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 2px;
+    }
+
+    .target-time-wrap select option {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
     }
 
     .editor-toolbar {
@@ -208,47 +400,103 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .format-buttons {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 5px;
     }
 
     .fmt-btn {
       min-height: 36px;
       min-width: 36px;
       padding: 0 10px;
-      border-radius: 8px;
+      border-radius: 9px;
       background: var(--btn-sec-bg);
       color: var(--btn-sec-text);
-      font-size: 0.9rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      gap: 5px;
     }
 
-    .fmt-btn:hover {
+    .fmt-btn:hover:not(:disabled) {
       background: var(--btn-sec-hover);
+    }
+
+    .fmt-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border-subtle);
+      margin: 0 3px;
+    }
+
+    .cue-menu-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .cue-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 30;
+      min-width: 185px;
+      padding: 6px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-input);
+      box-shadow: var(--shadow-popover);
+      display: grid;
+      gap: 4px;
+    }
+
+    .cue-option {
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-primary);
+      justify-content: flex-start;
+      font-size: 0.84rem;
+      font-weight: 650;
+    }
+
+    .cue-option:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .editor-right-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .import-btn {
       min-height: 36px;
-      padding: 0 14px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      padding: 0 13px;
+      border-radius: 9px;
+      font-size: 0.85rem;
     }
 
     .text-link-btn {
-      min-height: auto;
-      padding: 4px 8px;
-      border-radius: 6px;
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 650;
     }
 
     .text-link-btn:hover {
@@ -256,21 +504,48 @@
       color: var(--text-primary);
     }
 
+    .editor-drop-zone {
+      position: relative;
+      border-radius: 14px;
+    }
+
+    .editor-drop-zone.drag-over .script-editor {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .drop-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: rgba(13, 18, 24, 0.84);
+      border: 2px dashed var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-weight: 750;
+      font-size: 1rem;
+      pointer-events: none;
+      z-index: 10;
+    }
+
     .script-editor {
       display: block;
       width: 100%;
-      min-height: 240px;
+      min-height: 250px;
       max-height: 440px;
       overflow-y: auto;
       resize: vertical;
       border: 1px solid var(--border-input);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 16px 18px;
       color: var(--text-primary);
       background: var(--bg-input);
-      line-height: 1.6;
+      line-height: 1.65;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
+      font-size: 1rem;
     }
 
     .script-editor:empty::before {
@@ -280,26 +555,78 @@
     }
 
     .script-editor p {
-      margin: 0 0 0.75em;
+      margin: 0 0 0.72em;
     }
 
     .script-editor p:last-child {
       margin-bottom: 0;
     }
 
+    .script-editor h2,
+    .script-editor h3 {
+      margin: 0.9em 0 0.35em;
+      color: var(--accent);
+      font-size: 1.15em;
+      line-height: 1.3;
+    }
+
+    .script-editor h2:first-child,
+    .script-editor h3:first-child {
+      margin-top: 0;
+    }
+
+    .script-editor ul,
+    .script-editor ol {
+      margin: 0 0 0.75em;
+      padding-left: 1.4em;
+    }
+
+    .script-editor li {
+      margin-bottom: 0.25em;
+    }
+
+    .script-editor mark {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      padding: 0 0.2em;
+      border-radius: 4px;
+    }
+
+    .undo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-input);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .undo-banner button {
+      min-height: 32px;
+      padding: 0 12px;
+      font-size: 0.84rem;
+      border-radius: 8px;
+    }
+
+    /* Core Sliders */
     .settings {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px 24px;
-      margin: 20px 0 22px;
+      margin: 22px 0 16px;
     }
 
     .setting-heading {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 8px;
-      font-size: 0.94rem;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
     }
 
     .setting-heading label {
@@ -310,7 +637,7 @@
     .setting-value {
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
-      font-weight: 600;
+      font-weight: 650;
     }
 
     input[type="range"] {
@@ -320,35 +647,184 @@
       cursor: pointer;
     }
 
+    /* Collapsible Stage & Audio Options */
+    .stage-options {
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      background: var(--bg-input);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .stage-options summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .stage-options summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .stage-options summary:hover {
+      color: var(--text-primary);
+    }
+
+    .stage-options summary .chevron {
+      transition: transform 180ms ease;
+    }
+
+    .stage-options[open] summary .chevron {
+      transform: rotate(180deg);
+    }
+
+    .stage-options-body {
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      gap: 16px;
+    }
+
+    .advanced-sliders {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px 22px;
+      padding-top: 12px;
+    }
+
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 16px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .podium-checklist {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .podium-checklist strong {
+      color: var(--text-primary);
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+    }
+
+    .cta-primary {
+      min-height: 50px;
+      padding: 0 24px;
+      font-size: 1rem;
+    }
+
     .hint, .error {
       margin: 14px 0 0;
       color: var(--text-muted);
-      font-size: 0.9rem;
-      line-height: 1.5;
+      font-size: 0.88rem;
+      line-height: 1.55;
     }
-    .ep {margin: 12px 0 0;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      line-height: 1.25;}
 
     .error {
       color: var(--error-text);
-      font-weight: 600;
+      font-weight: 650;
     }
 
-    .hidden {
-      display: none !important;
+    .page-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 18px;
+      padding: 0 4px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
     }
 
-    /* Full-Screen Reading View */
+    .home-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .home-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Full-Screen Live Reading View */
     .reading-view {
       position: fixed;
       inset: 0;
       display: flex;
       flex-direction: column;
-      padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
       background: var(--bg-reader-shell);
       z-index: 50;
+    }
+
+    .top-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--track-bg);
+      z-index: 70;
+      pointer-events: none;
+    }
+
+    .top-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 120ms linear;
+    }
+
+    .top-pacing-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--warn-dot);
+      transform: translateX(-50%);
+      box-shadow: 0 0 8px var(--warn-dot);
     }
 
     .reading-toolbar {
@@ -356,26 +832,92 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px 14px;
-      padding-bottom: 12px;
+      gap: 8px 12px;
+      padding-bottom: 10px;
+      transition: opacity 280ms ease;
+    }
+
+    .reading-view.hud-dimmed .reading-toolbar > .status-cluster,
+    .reading-view.hud-dimmed .reading-toolbar > .toolbar-controls,
+    .reading-view.hud-dimmed .reading-footer {
+      opacity: 0.22;
+    }
+
+    .reading-toolbar:hover > .status-cluster,
+    .reading-toolbar:hover > .toolbar-controls,
+    .reading-toolbar:focus-within > .status-cluster,
+    .reading-toolbar:focus-within > .toolbar-controls,
+    .reading-footer:hover {
+      opacity: 1 !important;
     }
 
     .reading-toolbar button {
-      min-height: 44px;
+      min-height: 42px;
+      padding: 0 13px;
+      font-size: 0.88rem;
+      border-radius: 11px;
+    }
+
+    .reading-view.podium-mode .reading-toolbar button {
+      min-height: 54px;
+      padding: 0 16px;
+      font-size: 0.95rem;
+    }
+
+    .reading-view.podium-mode .control-group button {
+      min-width: 50px;
+      min-height: 50px;
+    }
+
+    .reading-view.podium-mode #pauseButton {
+      min-width: 112px;
+      color: var(--accent-text);
+      background: var(--accent);
+      font-weight: 800;
+    }
+
+    .reading-view.podium-mode #touchLockButton[aria-pressed="true"] {
+      border-color: var(--guide-border);
+      color: var(--cue-text);
+    }
+
+    .status-cluster {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+
+    .device-readiness {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 10px;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .device-readiness [data-state="warning"] {
+      color: var(--warn-text);
+    }
+
+    .device-readiness [data-state="ready"] {
+      color: var(--accent);
     }
 
     .status {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       color: var(--text-primary);
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 650;
     }
 
     .status-dot {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       flex: 0 0 auto;
       border-radius: 50%;
       background: var(--text-muted);
@@ -386,48 +928,99 @@
       box-shadow: 0 0 12px var(--accent);
     }
 
+    .status[data-state="calibrating"] .status-dot {
+      background: var(--warn-dot);
+      box-shadow: 0 0 12px var(--warn-dot);
+    }
+
     .status[data-state="error"] .status-dot {
       background: var(--error-dot);
     }
 
     .volume-track {
-      width: min(140px, 22vw);
-      height: 8px;
+      position: relative;
+      width: min(124px, 22vw);
+      height: 10px;
       overflow: hidden;
       border-radius: 99px;
       background: var(--track-bg);
     }
 
     .volume-level {
-      width: 0;
+      width: 0%;
       height: 100%;
       border-radius: inherit;
       background: var(--accent);
-      transition: width 80ms linear;
+      transition: width 55ms linear;
+    }
+
+    .threshold-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2.5px;
+      background: var(--text-primary);
+      opacity: 0.9;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pace-tag {
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 750;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pace-tag[data-pace="behind"] {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--warn-text);
+    }
+
+    .pace-tag[data-pace="overtime"] {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--error-text);
     }
 
     .toolbar-controls {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
     .control-group {
       display: inline-flex;
       align-items: center;
       background: var(--btn-sec-bg);
-      border-radius: 12px;
+      border-radius: 11px;
       padding: 2px;
     }
 
     .control-group button {
-      min-height: 40px;
-      padding: 0 12px;
-      border-radius: 10px;
+      min-height: 38px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
       background: transparent;
       color: var(--btn-sec-text);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .control-group button:hover {
@@ -435,36 +1028,95 @@
     }
 
     .control-readout {
-      padding: 0 6px;
-      font-size: 0.85rem;
+      padding: 0 5px;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
-      min-width: 52px;
+      min-width: 48px;
       text-align: center;
     }
 
-    .reader-viewport {
+    .icon-only-btn {
+      min-width: 42px;
+      padding: 0 !important;
+    }
+
+    /* Stage Container with Eye-Line Focus Guide */
+    .reader-stage {
+      position: relative;
       flex: 1;
       min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
-      padding: clamp(24px, 5vw, 64px);
       background: var(--bg-reader-card);
+      overflow: hidden;
+    }
+
+    .focus-guide {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 26%;
+      height: calc(var(--reader-font-size, 52px) * var(--reader-line-height, 1.55) * 1.12);
+      background: var(--guide-band);
+      border-top: 1px solid var(--guide-border);
+      border-bottom: 1px solid var(--guide-border);
+      pointer-events: none;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+    }
+
+    .focus-guide::before,
+    .focus-guide::after {
+      content: "";
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      opacity: 0.85;
+    }
+
+    .focus-guide::before {
+      border-left: 10px solid var(--accent);
+    }
+
+    .focus-guide::after {
+      border-right: 10px solid var(--accent);
+    }
+
+    .reader-viewport {
+      height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0 clamp(22px, 5vw, 64px);
       -webkit-overflow-scrolling: touch;
+      scroll-behavior: auto;
+    }
+
+    .reader-viewport.manual-scroll-locked {
+      touch-action: none;
+    }
+
+    .reader-viewport.edge-fade {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 82%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 82%, transparent 100%);
     }
 
     .reader-text {
-      width: min(100%, 1040px);
+      width: min(100%, var(--reader-width, 82%));
+      max-width: 1120px;
       min-height: 100%;
       margin: 0 auto;
-      padding-bottom: 45vh;
+      padding-top: 22dvh;
+      padding-bottom: 68dvh;
       color: var(--text-reader);
       font-size: var(--reader-font-size, 52px);
       font-weight: 400;
-      line-height: 1.55;
+      line-height: var(--reader-line-height, 1.55);
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
@@ -474,7 +1126,49 @@
     }
 
     .reader-text p {
-      margin: 0 0 0.7em;
+      margin: 0 0 0.72em;
+    }
+
+    .reader-text h2, .reader-text h3 {
+      margin: 1em 0 0.42em;
+      color: var(--accent);
+      font-size: 0.82em;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.25;
+      scroll-margin-top: 26vh;
+    }
+
+    .reader-text ul, .reader-text ol {
+      margin: 0 0 0.75em;
+      padding-left: 1.15em;
+    }
+
+    .reader-text li {
+      margin-bottom: 0.35em;
+    }
+
+    .reader-text mark {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      padding: 0.02em 0.18em;
+      border-radius: 6px;
+    }
+
+    .cue-chip {
+      display: inline-block;
+      vertical-align: middle;
+      font-size: 0.46em;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.24em 0.58em;
+      margin: 0 0.18em;
+      border-radius: 99px;
+      background: var(--cue-bg);
+      border: 1.5px solid var(--cue-border);
+      color: var(--cue-text);
+      line-height: 1.2;
     }
 
     .reading-footer {
@@ -482,40 +1176,291 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      padding-top: 10px;
+      padding-top: 8px;
       color: var(--text-muted);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
+      transition: opacity 280ms ease;
     }
 
-    @media (max-width: 760px) {
-      .settings {
+    /* In-Reader Floating Popovers (Tune & Sections) */
+    .reader-popover {
+      position: fixed;
+      top: 66px;
+      right: 16px;
+      width: min(360px, calc(100vw - 32px));
+      max-height: calc(100dvh - 100px);
+      overflow-y: auto;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-input);
+      box-shadow: var(--shadow-popover);
+      z-index: 80;
+    }
+
+    .popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .popover-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .popover-close {
+      min-height: 32px;
+      min-width: 32px;
+      padding: 0;
+      border-radius: 8px;
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+    }
+
+    .popover-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .section-jump-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .section-jump-btn {
+      min-height: 40px;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 8px 12px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      font-weight: 650;
+      font-size: 0.9rem;
+    }
+
+    .section-jump-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Countdown Overlay */
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(7, 11, 15, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .countdown-number {
+      font-size: clamp(5rem, 16vw, 9rem);
+      font-weight: 850;
+      color: var(--accent);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-label {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      font-weight: 650;
+    }
+
+    /* Native Dialogs (Saved Talks Library & Shortcuts) */
+    dialog.app-dialog {
+      width: min(560px, calc(100vw - 28px));
+      max-height: min(84dvh, 720px);
+      padding: 0;
+      border: 1px solid var(--border-input);
+      border-radius: 20px;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-popover);
+    }
+
+    dialog.app-dialog::backdrop {
+      background: rgba(5, 8, 12, 0.68);
+      backdrop-filter: blur(3px);
+    }
+
+    .dialog-inner {
+      display: flex;
+      flex-direction: column;
+      max-height: min(84dvh, 720px);
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .dialog-head h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .dialog-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    .dialog-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+    }
+
+    .talk-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .talk-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .talk-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .talk-card-info {
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .talk-card-title {
+      font-weight: 750;
+      font-size: 0.96rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .talk-card-meta {
+      margin-top: 3px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .talk-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .talk-card-actions button {
+      min-height: 34px;
+      padding: 0 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .shortcut-table {
+      display: grid;
+      gap: 8px;
+    }
+
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.9rem;
+    }
+
+    .shortcut-row:last-child {
+      border-bottom: 0;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-input);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 820px) {
+      .settings,
+      .advanced-sliders,
+      .toggle-grid {
         grid-template-columns: 1fr;
         gap: 14px;
       }
+
       .topbar {
         flex-direction: column;
       }
+
       .volume-track {
-        width: 80px;
+        width: 84px;
       }
-      .reader-viewport {
-        padding: 22px 18px;
-      }
-      .reading-toolbar {
-        align-items: center;
-      }
-      .status {
+
+      .status-cluster {
         width: 100%;
+        justify-content: space-between;
       }
+
       .toolbar-controls {
         width: 100%;
         justify-content: space-between;
       }
+
       .control-readout {
-        min-width: 44px;
+        min-width: 40px;
       }
+
+      .reader-viewport {
+        padding: 0 16px;
+      }
+
       .reading-footer {
-        font-size: 0.78rem;
+        font-size: 0.76rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
       }
     }
   </style>
@@ -524,47 +1469,107 @@
   <main class="page" id="setupView">
     <div class="topbar">
       <div>
-        <p class="eyebrow">Eze Voice-following Prompter</p>
-        <h1>Speak naturally. Let the text follow.</h1>
-        <p class="intro">Paste formatted text, import a .docx/.html/.txt file, adjust size and speed, then start listening. Bold and italic styling carries directly into the prompter.</p>
+        <p class="eyebrow">Eze VoiceFollow Prompter</p>
+        <h1>Speak naturally. Keep eye contact.</h1>
+        <p class="intro">Built for live talks on a tablet or laptop. Paste or drop your script, keep headings, highlights, and speaking cues intact, and let your voice guide the scroll.</p>
       </div>
-      <button class="secondary-button icon-pill" id="setupThemeToggle" type="button" aria-label="Switch color theme">
-        <span id="setupThemeIcon">☀️</span>
-        <span id="setupThemeLabel">Light mode</span>
-      </button>
+      <div class="topbar-actions">
+        <button class="secondary-button icon-pill" id="openLibraryBtn" type="button" aria-label="Open saved talks">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Talks</span>
+          <span class="badge-count" id="talksCountBadge">1</span>
+        </button>
+        <button class="secondary-button icon-pill" id="setupThemeToggle" type="button" aria-label="Switch color theme">
+          <span id="setupThemeIcon" aria-hidden="true"></span>
+          <span id="setupThemeLabel">Dark</span>
+        </button>
+      </div>
     </div>
 
-    <section class="panel" aria-labelledby="scriptLabel">
-      <div class="script-header">
-        <label id="scriptLabel" for="scriptInput">Your script</label>
-        <div class="script-meta">
-          <span id="scriptStats">0 words • ~0 min</span>
-          <button class="text-link-btn" id="clearScriptBtn" type="button">Clear</button>
+    <section class="panel" aria-label="Script setup">
+      <div class="talk-bar">
+        <div class="talk-title-wrap">
+          <input
+            id="talkTitleInput"
+            class="talk-title-input"
+            type="text"
+            placeholder="Untitled Talk"
+            maxlength="90"
+            aria-label="Talk title"
+          >
+        </div>
+
+        <div class="talk-meta-group">
+          <span class="script-stats" id="scriptStats">0 words • ~0 min</span>
+          <div class="target-time-wrap">
+            <label for="targetMinutesInput">Goal:</label>
+            <select id="targetMinutesInput" aria-label="Target talk duration">
+              <option value="0">Off</option>
+              <option value="3">3 min</option>
+              <option value="5">5 min</option>
+              <option value="7">7 min</option>
+              <option value="10" selected>10 min</option>
+              <option value="15">15 min</option>
+              <option value="20">20 min</option>
+              <option value="30">30 min</option>
+            </select>
+          </div>
         </div>
       </div>
 
       <div class="editor-toolbar">
         <div class="format-buttons" role="group" aria-label="Text formatting">
-          <button class="fmt-btn" type="button" id="boldBtn" title="Bold"><strong>B</strong></button>
-          <button class="fmt-btn" type="button" id="italicBtn" title="Italic"><em>I</em></button>
-          <button class="fmt-btn" type="button" id="underlineBtn" title="Underline"><u>U</u></button>
+          <button class="fmt-btn" type="button" id="boldBtn" title="Bold (Ctrl+B)" aria-pressed="false"><strong>B</strong></button>
+          <button class="fmt-btn" type="button" id="italicBtn" title="Italic (Ctrl+I)" aria-pressed="false"><em>I</em></button>
+          <button class="fmt-btn" type="button" id="underlineBtn" title="Underline (Ctrl+U)" aria-pressed="false"><u>U</u></button>
+          <button class="fmt-btn" type="button" id="highlightBtn" title="Highlight emphasis" aria-pressed="false">
+            <svg class="icon" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+          </button>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button class="fmt-btn" type="button" id="headingBtn" title="Section Heading (jumpable in reader)" aria-pressed="false">H2</button>
+          <button class="fmt-btn" type="button" id="bulletBtn" title="Bullet List" aria-pressed="false">
+            <svg class="icon" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>
+          </button>
+          <div class="cue-menu-wrap">
+            <button class="fmt-btn" type="button" id="cueMenuBtn" title="Insert live delivery cue" aria-expanded="false" aria-haspopup="true">+ Cue</button>
+            <div class="cue-dropdown hidden" id="cueDropdown" role="menu">
+              <button class="cue-option" type="button" data-cue="[PAUSE]">[PAUSE] — Breath / beat</button>
+              <button class="cue-option" type="button" data-cue="[LOOK UP]">[LOOK UP] — Eye contact</button>
+              <button class="cue-option" type="button" data-cue="[SLOW DOWN]">[SLOW DOWN] — Emphasize</button>
+              <button class="cue-option" type="button" data-cue="[SMILE]">[SMILE] — Warmth</button>
+              <button class="cue-option" type="button" data-cue="[READ]">[READ] — Read quote</button>
+              <button class="cue-option" type="button" data-cue="[TRANSITION]">[TRANSITION] — Next point</button>
+            </div>
+          </div>
         </div>
 
-        <div>
-          <input type="file" id="fileImportInput" accept=".docx,.html,.htm,.txt" class="hidden">
-          <button class="secondary-button import-btn" type="button" id="importFileBtn">Import file (.docx / .html / .txt)</button>
+        <div class="editor-right-tools">
+          <input type="file" id="fileImportInput" accept=".docx,.html,.htm,.md,.txt" class="hidden">
+          <button class="secondary-button import-btn" type="button" id="importFileBtn">
+            <svg class="icon" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Import</span>
+          </button>
+          <button class="text-link-btn" id="clearScriptBtn" type="button">Clear</button>
         </div>
       </div>
 
-      <div
-        id="scriptInput"
-        class="script-editor"
-        contenteditable="true"
-        role="textbox"
-        aria-multiline="true"
-        aria-placeholder="Paste your talk, type here, or import a file"
-        data-placeholder="Paste your talk (keeps bold & italic), type here, or import a file…"
-      ></div>
+      <div class="editor-drop-zone" id="editorDropZone">
+        <div class="drop-overlay hidden" id="dropOverlay">Drop .docx, .html, .md, or .txt to import</div>
+        <div
+          id="scriptInput"
+          class="script-editor"
+          contenteditable="true"
+          role="textbox"
+          aria-multiline="true"
+          aria-label="Talk script"
+          data-placeholder="Paste your talk (keeps bold, italic, highlights, headings & bullets), drag-and-drop a file, or type here…"
+        ></div>
+      </div>
+
+      <div class="undo-banner hidden" id="undoClearBanner" role="status">
+        <span>Script cleared.</span>
+        <button class="secondary-button" id="undoClearBtn" type="button">Undo</button>
+      </div>
 
       <div class="settings">
         <div>
@@ -592,600 +1597,2100 @@
         </div>
       </div>
 
-      <button id="startButton" type="button">Start voice-following</button>
-      <p class="hint">Keep your tablet near you and speak at your normal volume. Your script, formatting, and preferences save automatically in this browser.</p>
+      <details class="stage-options" id="stageOptions">
+        <summary>
+          <span>Stage, Pacing &amp; Room Audio Options</span>
+          <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="stage-options-body">
+          <div class="advanced-sliders">
+            <div>
+              <div class="setting-heading">
+                <label for="silenceDelayInput">Pause hold</label>
+                <span class="setting-value" id="silenceDelayValue">850 ms</span>
+              </div>
+              <input id="silenceDelayInput" type="range" min="350" max="2000" step="50" value="850">
+            </div>
+
+            <div>
+              <div class="setting-heading">
+                <label for="columnWidthInput">Reading width</label>
+                <span class="setting-value" id="columnWidthValue">82%</span>
+              </div>
+              <input id="columnWidthInput" type="range" min="55" max="100" step="1" value="82">
+            </div>
+
+            <div>
+              <div class="setting-heading">
+                <label for="lineHeightInput">Line spacing</label>
+                <span class="setting-value" id="lineHeightValue">1.55</span>
+              </div>
+              <input id="lineHeightInput" type="range" min="1.25" max="2.0" step="0.05" value="1.55">
+            </div>
+          </div>
+
+          <div class="toggle-grid">
+            <label class="toggle-item">
+              <input type="checkbox" id="focusGuideToggle" checked>
+              <span>Focus eye-line guide</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="edgeFadeToggle" checked>
+              <span>Soft top/bottom edge fade</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="autoDimHudToggle" checked>
+              <span>Auto-dim toolbar while speaking</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="podiumModeToggle">
+              <span>Podium mode — larger live touch controls</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="speechFilterToggle" checked>
+              <span>Speech-band room filter</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="disableAgcToggle" checked>
+              <span>Disable mic auto-gain boost</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="countdownToggle">
+              <span>3-2-1 countdown before start</span>
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <div class="cta-row">
+        <button class="cta-primary" id="startButton" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span id="startButtonLabel">Start voice-following</span>
+        </button>
+        <button class="secondary-button" id="practiceButton" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <span>Practice (no mic)</span>
+        </button>
+      </div>
+
+      <p class="hint">Tip: Use <strong>H2</strong> for jumpable sections, <strong>+ Cue</strong> (or bracketed tags like <code>[PAUSE]</code>) for inline speaker badges, and tap <strong>Calibrate</strong> at the lectern to adapt to room noise.</p>
+      <div class="podium-checklist" aria-label="Podium preparation">
+        <strong>Before your talk:</strong> set the tablet orientation and brightness, connect power, and enable Do Not Disturb.
+        At the podium, start voice-following, stay quiet, and tap <strong>Calibrate</strong>; then speak normally to check the mic meter.
+        After testing, tap <strong>Top</strong>, then <strong>Resume</strong> to restart from the beginning.
+      </div>
       <p class="error hidden" id="setupError" role="alert"></p>
     </section>
+
+    <footer class="page-footer">
+      <span>&copy; 2026 Eze Voice Prompt. All rights reserved.</span>
+      <a class="home-link" href="index.html">Home &rarr;</a>
+    </footer>
   </main>
 
   <section class="reading-view hidden" id="readingView" aria-label="Teleprompter">
-    <div class="reading-toolbar">
-      <div class="status" id="status" data-state="waiting" role="status" aria-live="polite">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span id="statusText">Waiting for your voice</span>
-        <span class="volume-track" aria-hidden="true"><span class="volume-level" id="volumeLevel"></span></span>
+    <div class="top-progress-bar" aria-hidden="true">
+      <div class="top-progress-fill" id="topProgressFill"></div>
+      <div class="top-pacing-marker hidden" id="topPacingMarker"></div>
+    </div>
+
+    <div class="reading-toolbar" id="readingToolbar">
+      <div class="status-cluster">
+        <div class="status" id="status" data-state="waiting" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">Waiting for voice</span>
+          <span class="volume-track" id="volumeTrack" aria-hidden="true">
+            <span class="volume-level" id="volumeLevel"></span>
+            <span class="threshold-marker" id="thresholdMarker"></span>
+          </span>
+        </div>
+
+        <button class="secondary-button" id="calibrateBtn" type="button" title="Sample 1.5s of room silence to set sensitivity (C)">
+          <span>Calibrate</span>
+        </button>
+
+        <button class="timer-pill" id="timerPill" type="button" title="Elapsed talk time (click to reset timer)">
+          <span id="timerReadout">00:00</span>
+          <span class="pace-tag hidden" id="paceTag">On pace</span>
+        </button>
+      </div>
+
+      <div class="device-readiness" aria-live="polite">
+        <span id="orientationStatus">Checking orientation…</span>
+        <span id="wakeLockStatus" data-state="warning">Screen wake not checked</span>
       </div>
 
       <div class="toolbar-controls">
         <div class="control-group" role="group" aria-label="Text size">
-          <button id="fontDownBtn" type="button" aria-label="Decrease text size">A−</button>
+          <button id="fontDownBtn" type="button" aria-label="Decrease text size">A&minus;</button>
           <span class="control-readout" id="readerFontReadout">52px</span>
           <button id="fontUpBtn" type="button" aria-label="Increase text size">A+</button>
         </div>
 
         <div class="control-group" role="group" aria-label="Scroll speed">
-          <button id="speedDownBtn" type="button" aria-label="Decrease scroll speed">−</button>
-          <span class="control-readout" id="readerSpeedReadout">42 px/s</span>
+          <button id="speedDownBtn" type="button" aria-label="Decrease scroll speed">&minus;</button>
+          <span class="control-readout" id="readerSpeedReadout">42</span>
           <button id="speedUpBtn" type="button" aria-label="Increase scroll speed">+</button>
         </div>
 
         <button class="secondary-button" id="pauseButton" type="button" aria-pressed="false">Pause</button>
+        <button class="secondary-button" id="touchLockButton" type="button" aria-pressed="true" aria-label="Unlock manual script scrolling" title="Prevent accidental script swipes">Unlock swipes</button>
         <button class="secondary-button" id="resetButton" type="button">Top</button>
 
-        <button class="secondary-button icon-pill" id="readerThemeToggle" type="button" aria-label="Switch color theme">
-          <span id="readerThemeIcon">☀️</span>
-          <span id="readerThemeLabel">Light</span>
+        <button class="secondary-button hidden" id="sectionsBtn" type="button" aria-expanded="false" title="Jump to section">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Sections</span>
+        </button>
+
+        <button class="secondary-button icon-only-btn" id="tuneBtn" type="button" aria-label="Live reader settings" aria-expanded="false" title="Audio &amp; display settings">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </button>
+
+        <button class="secondary-button icon-only-btn" id="fullscreenBtn" type="button" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+
+        <button class="secondary-button icon-only-btn" id="shortcutsBtn" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+          <span style="font-weight:800;font-size:0.95rem">?</span>
         </button>
 
         <button class="secondary-button" id="stopButton" type="button">Stop</button>
       </div>
     </div>
 
-    <div class="reader-viewport" id="readerViewport" tabindex="0" aria-label="Scrolling script">
-      <div class="reader-text" id="readerText"></div>
+    <div class="reader-stage" id="readerStage">
+      <div class="focus-guide" id="focusGuide" aria-hidden="true"></div>
+
+      <div class="reader-viewport edge-fade" id="readerViewport" tabindex="0" aria-label="Scrolling script">
+        <div class="reader-text" id="readerText"></div>
+      </div>
+
+      <div class="countdown-overlay hidden" id="countdownOverlay" aria-live="assertive">
+        <div class="countdown-number" id="countdownNumber">3</div>
+        <div class="countdown-label">Get ready to speak&hellip;</div>
+      </div>
     </div>
 
     <div class="reading-footer">
-      <span>Drag text manually anytime to jump ahead or back.</span>
+      <span id="readerHintText">Drag script anytime to jump ahead or back.</span>
       <span id="progressReadout">0%</span>
     </div>
-    <p class="ep">
-        &copy; 2026 Eze Voice Prompt. All rights reserved.
-        <a class="home" href="index.html"> Home -></a>
-      </p>
+
+    <!-- In-reader live tuning popover -->
+    <div class="reader-popover hidden" id="tunePopover" role="dialog" aria-label="Live reader settings">
+      <div class="popover-header">
+        <h2>Live Stage Controls</h2>
+        <button class="popover-close" type="button" id="closeTuneBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="popover-stack">
+        <div>
+          <div class="setting-heading">
+            <label for="liveSensitivityInput">Voice sensitivity</label>
+            <span class="setting-value" id="liveSensitivityValue">65%</span>
+          </div>
+          <input id="liveSensitivityInput" type="range" min="0" max="100" value="65">
+        </div>
+
+        <div>
+          <div class="setting-heading">
+            <label for="liveSilenceInput">Pause hold</label>
+            <span class="setting-value" id="liveSilenceValue">850 ms</span>
+          </div>
+          <input id="liveSilenceInput" type="range" min="350" max="2000" step="50" value="850">
+        </div>
+
+        <div>
+          <div class="setting-heading">
+            <label for="liveWidthInput">Reading width</label>
+            <span class="setting-value" id="liveWidthValue">82%</span>
+          </div>
+          <input id="liveWidthInput" type="range" min="55" max="100" step="1" value="82">
+        </div>
+
+        <div>
+          <div class="setting-heading">
+            <label for="liveLineHeightInput">Line spacing</label>
+            <span class="setting-value" id="liveLineHeightValue">1.55</span>
+          </div>
+          <input id="liveLineHeightInput" type="range" min="1.25" max="2.0" step="0.05" value="1.55">
+        </div>
+
+        <label class="toggle-item">
+          <input type="checkbox" id="liveFocusGuideToggle" checked>
+          <span>Focus eye-line guide</span>
+        </label>
+
+        <label class="toggle-item">
+          <input type="checkbox" id="liveEdgeFadeToggle" checked>
+          <span>Soft top/bottom edge fade</span>
+        </label>
+
+        <label class="toggle-item">
+          <input type="checkbox" id="liveAutoDimToggle" checked>
+          <span>Auto-dim toolbar while speaking</span>
+        </label>
+
+        <button class="secondary-button" id="readerThemeToggle" type="button">
+          <span id="readerThemeIcon" aria-hidden="true"></span>
+          <span id="readerThemeLabel">Theme: Dark</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section Jump Popover -->
+    <div class="reader-popover hidden" id="sectionsPopover" role="dialog" aria-label="Jump to section">
+      <div class="popover-header">
+        <h2>Jump to Section</h2>
+        <button class="popover-close" type="button" id="closeSectionsBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="section-jump-list" id="sectionJumpList"></div>
+    </div>
   </section>
 
+  <!-- Saved Talks Library Dialog -->
+  <dialog class="app-dialog" id="libraryDialog" aria-labelledby="libraryDialogTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="libraryDialogTitle">Saved Talks</h2>
+        <button class="popover-close" type="button" id="closeLibraryBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <div class="talk-list" id="talkList"></div>
+      </div>
+      <div class="dialog-foot">
+        <button id="newTalkBtn" type="button">+ New Talk</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="secondary-button" id="exportBackupBtn" type="button" style="min-height:40px;font-size:0.84rem">Export JSON</button>
+          <input type="file" id="importBackupInput" accept=".json" class="hidden">
+          <button class="secondary-button" id="importBackupBtn" type="button" style="min-height:40px;font-size:0.84rem">Import JSON</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Keyboard Shortcuts Dialog -->
+  <dialog class="app-dialog" id="shortcutsDialog" aria-labelledby="shortcutsDialogTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="shortcutsDialogTitle">Keyboard Shortcuts</h2>
+        <button class="popover-close" type="button" id="closeShortcutsBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <div class="shortcut-table">
+          <div class="shortcut-row"><span>Pause / Resume scrolling</span><kbd>Space</kbd></div>
+          <div class="shortcut-row"><span>Increase / Decrease speed</span><span><kbd>&uarr;</kbd> / <kbd>&darr;</kbd></span></div>
+          <div class="shortcut-row"><span>Increase / Decrease text size</span><span><kbd>+</kbd> / <kbd>&minus;</kbd></span></div>
+          <div class="shortcut-row"><span>Jump forward / back</span><span><kbd>PageDown</kbd> / <kbd>PageUp</kbd></span></div>
+          <div class="shortcut-row"><span>Calibrate room noise (1.5s)</span><kbd>C</kbd></div>
+          <div class="shortcut-row"><span>Return to top &amp; pause</span><kbd>R</kbd></div>
+          <div class="shortcut-row"><span>Toggle fullscreen</span><kbd>F</kbd></div>
+          <div class="shortcut-row"><span>Exit to editor</span><span><kbd>Esc</kbd> or <kbd>E</kbd></span></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <script>
-    const STORAGE_KEY = "voicefollow_teleprompter_v3";
+    (() => {
+      "use strict";
 
-    const setupView = document.querySelector("#setupView");
-    const readingView = document.querySelector("#readingView");
-    const scriptInput = document.querySelector("#scriptInput");
-    const scriptStats = document.querySelector("#scriptStats");
-    const clearScriptBtn = document.querySelector("#clearScriptBtn");
-
-    const boldBtn = document.querySelector("#boldBtn");
-    const italicBtn = document.querySelector("#italicBtn");
-    const underlineBtn = document.querySelector("#underlineBtn");
-    const importFileBtn = document.querySelector("#importFileBtn");
-    const fileImportInput = document.querySelector("#fileImportInput");
-
-    const fontSizeInput = document.querySelector("#fontSizeInput");
-    const fontSizeValue = document.querySelector("#fontSizeValue");
-    const readerFontReadout = document.querySelector("#readerFontReadout");
-    const fontDownBtn = document.querySelector("#fontDownBtn");
-    const fontUpBtn = document.querySelector("#fontUpBtn");
-
-    const speedInput = document.querySelector("#speedInput");
-    const speedValue = document.querySelector("#speedValue");
-    const readerSpeedReadout = document.querySelector("#readerSpeedReadout");
-    const speedDownBtn = document.querySelector("#speedDownBtn");
-    const speedUpBtn = document.querySelector("#speedUpBtn");
-
-    const sensitivityInput = document.querySelector("#sensitivityInput");
-    const sensitivityValue = document.querySelector("#sensitivityValue");
-
-    const setupThemeToggle = document.querySelector("#setupThemeToggle");
-    const setupThemeIcon = document.querySelector("#setupThemeIcon");
-    const setupThemeLabel = document.querySelector("#setupThemeLabel");
-    const readerThemeToggle = document.querySelector("#readerThemeToggle");
-    const readerThemeIcon = document.querySelector("#readerThemeIcon");
-    const readerThemeLabel = document.querySelector("#readerThemeLabel");
-    const metaThemeColor = document.querySelector("#metaThemeColor");
-
-    const startButton = document.querySelector("#startButton");
-    const stopButton = document.querySelector("#stopButton");
-    const pauseButton = document.querySelector("#pauseButton");
-    const resetButton = document.querySelector("#resetButton");
-    const setupError = document.querySelector("#setupError");
-    const readerViewport = document.querySelector("#readerViewport");
-    const readerText = document.querySelector("#readerText");
-    const status = document.querySelector("#status");
-    const statusText = document.querySelector("#statusText");
-    const volumeLevel = document.querySelector("#volumeLevel");
-    const progressReadout = document.querySelector("#progressReadout");
-
-    const silenceDelayMs = 850;
-    let audioContext;
-    let mediaStream;
-    let analyser;
-    let audioSamples;
-    let animationFrameId;
-    let wakeLock = null;
-    let lastFrameTime = 0;
-    let lastVoiceTime = 0;
-    let voiceDetected = false;
-    let readingPaused = false;
-    let currentTheme = "dark";
-
-    /* Keeps only safe rich-text tags (bold, italic, underline, paragraphs, breaks) */
-    function sanitizeRichHtml(rawHtml) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(rawHtml, "text/html");
-      const allowedTags = new Set(["B", "STRONG", "I", "EM", "U", "BR", "P", "DIV"]);
-
-      function cleanNode(node) {
-        if (node.nodeType === Node.TEXT_NODE) {
-          return document.createTextNode(node.textContent);
+      const STORAGE_KEY = "voicefollow_teleprompter_v4";
+      const LEGACY_KEYS = ["voicefollow_teleprompter_v3", "voicefollow_teleprompter_v2"];
+      const THEMES = ["dark", "oled", "light"];
+      const THEME_META = {
+        dark: {
+          label: "Dark",
+          color: "#0d1218",
+          icon: '<svg class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+        },
+        oled: {
+          label: "OLED Black",
+          color: "#000000",
+          icon: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 7a5 5 0 0 1 0 10" fill="currentColor"/></svg>'
+        },
+        light: {
+          label: "Light",
+          color: "#f1f4f8",
+          icon: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
         }
-        if (node.nodeType !== Node.ELEMENT_NODE) {
-          return document.createDocumentFragment();
-        }
+      };
 
-        const tag = node.tagName.toUpperCase();
-        if (tag === "SCRIPT" || tag === "STYLE") {
-          return document.createDocumentFragment();
-        }
+      const $ = (sel) => document.querySelector(sel);
 
-        const fragment = document.createDocumentFragment();
-        let wrapper = fragment;
+      // Setup elements
+      const setupView = $("#setupView");
+      const readingView = $("#readingView");
+      const talkTitleInput = $("#talkTitleInput");
+      const scriptInput = $("#scriptInput");
+      const scriptStats = $("#scriptStats");
+      const targetMinutesInput = $("#targetMinutesInput");
+      const clearScriptBtn = $("#clearScriptBtn");
+      const undoClearBanner = $("#undoClearBanner");
+      const undoClearBtn = $("#undoClearBtn");
+      const editorDropZone = $("#editorDropZone");
+      const dropOverlay = $("#dropOverlay");
 
-        if (allowedTags.has(tag)) {
-          wrapper = document.createElement(tag.toLowerCase());
-          fragment.appendChild(wrapper);
-        } else if (tag === "SPAN") {
-          const style = node.style;
-          const isBold = style.fontWeight === "bold" || Number(style.fontWeight) >= 600;
-          const isItalic = style.fontStyle === "italic";
-          const isUnderline = (style.textDecoration || "").includes("underline");
-          if (isBold) {
-            const strong = document.createElement("strong");
-            wrapper.appendChild(strong);
-            wrapper = strong;
+      const boldBtn = $("#boldBtn");
+      const italicBtn = $("#italicBtn");
+      const underlineBtn = $("#underlineBtn");
+      const highlightBtn = $("#highlightBtn");
+      const headingBtn = $("#headingBtn");
+      const bulletBtn = $("#bulletBtn");
+      const cueMenuBtn = $("#cueMenuBtn");
+      const cueDropdown = $("#cueDropdown");
+      const importFileBtn = $("#importFileBtn");
+      const fileImportInput = $("#fileImportInput");
+
+      const fontSizeInput = $("#fontSizeInput");
+      const fontSizeValue = $("#fontSizeValue");
+      const speedInput = $("#speedInput");
+      const speedValue = $("#speedValue");
+      const sensitivityInput = $("#sensitivityInput");
+      const sensitivityValue = $("#sensitivityValue");
+      const silenceDelayInput = $("#silenceDelayInput");
+      const silenceDelayValue = $("#silenceDelayValue");
+      const columnWidthInput = $("#columnWidthInput");
+      const columnWidthValue = $("#columnWidthValue");
+      const lineHeightInput = $("#lineHeightInput");
+      const lineHeightValue = $("#lineHeightValue");
+
+      const focusGuideToggle = $("#focusGuideToggle");
+      const edgeFadeToggle = $("#edgeFadeToggle");
+      const autoDimHudToggle = $("#autoDimHudToggle");
+      const speechFilterToggle = $("#speechFilterToggle");
+      const disableAgcToggle = $("#disableAgcToggle");
+      const countdownToggle = $("#countdownToggle");
+      const podiumModeToggle = $("#podiumModeToggle");
+
+      const setupThemeToggle = $("#setupThemeToggle");
+      const setupThemeIcon = $("#setupThemeIcon");
+      const setupThemeLabel = $("#setupThemeLabel");
+      const metaThemeColor = $("#metaThemeColor");
+      const openLibraryBtn = $("#openLibraryBtn");
+      const talksCountBadge = $("#talksCountBadge");
+
+      const startButton = $("#startButton");
+      const startButtonLabel = $("#startButtonLabel");
+      const practiceButton = $("#practiceButton");
+      const setupError = $("#setupError");
+
+      // Reader elements
+      const topProgressFill = $("#topProgressFill");
+      const topPacingMarker = $("#topPacingMarker");
+      const status = $("#status");
+      const statusText = $("#statusText");
+      const orientationStatus = $("#orientationStatus");
+      const wakeLockStatus = $("#wakeLockStatus");
+      const volumeTrack = $("#volumeTrack");
+      const volumeLevel = $("#volumeLevel");
+      const thresholdMarker = $("#thresholdMarker");
+      const calibrateBtn = $("#calibrateBtn");
+      const timerPill = $("#timerPill");
+      const timerReadout = $("#timerReadout");
+      const paceTag = $("#paceTag");
+
+      const fontDownBtn = $("#fontDownBtn");
+      const fontUpBtn = $("#fontUpBtn");
+      const readerFontReadout = $("#readerFontReadout");
+      const speedDownBtn = $("#speedDownBtn");
+      const speedUpBtn = $("#speedUpBtn");
+      const readerSpeedReadout = $("#readerSpeedReadout");
+
+      const pauseButton = $("#pauseButton");
+      const touchLockButton = $("#touchLockButton");
+      const resetButton = $("#resetButton");
+      const sectionsBtn = $("#sectionsBtn");
+      const tuneBtn = $("#tuneBtn");
+      const fullscreenBtn = $("#fullscreenBtn");
+      const shortcutsBtn = $("#shortcutsBtn");
+      const stopButton = $("#stopButton");
+
+      const focusGuide = $("#focusGuide");
+      const readerViewport = $("#readerViewport");
+      const readerText = $("#readerText");
+      const readerHintText = $("#readerHintText");
+      const progressReadout = $("#progressReadout");
+      const countdownOverlay = $("#countdownOverlay");
+      const countdownNumber = $("#countdownNumber");
+
+      // Reader popovers
+      const tunePopover = $("#tunePopover");
+      const closeTuneBtn = $("#closeTuneBtn");
+      const liveSensitivityInput = $("#liveSensitivityInput");
+      const liveSensitivityValue = $("#liveSensitivityValue");
+      const liveSilenceInput = $("#liveSilenceInput");
+      const liveSilenceValue = $("#liveSilenceValue");
+      const liveWidthInput = $("#liveWidthInput");
+      const liveWidthValue = $("#liveWidthValue");
+      const liveLineHeightInput = $("#liveLineHeightInput");
+      const liveLineHeightValue = $("#liveLineHeightValue");
+      const liveFocusGuideToggle = $("#liveFocusGuideToggle");
+      const liveEdgeFadeToggle = $("#liveEdgeFadeToggle");
+      const liveAutoDimToggle = $("#liveAutoDimToggle");
+      const readerThemeToggle = $("#readerThemeToggle");
+      const readerThemeIcon = $("#readerThemeIcon");
+      const readerThemeLabel = $("#readerThemeLabel");
+
+      const sectionsPopover = $("#sectionsPopover");
+      const closeSectionsBtn = $("#closeSectionsBtn");
+      const sectionJumpList = $("#sectionJumpList");
+
+      // Dialogs
+      const libraryDialog = $("#libraryDialog");
+      const closeLibraryBtn = $("#closeLibraryBtn");
+      const talkList = $("#talkList");
+      const newTalkBtn = $("#newTalkBtn");
+      const exportBackupBtn = $("#exportBackupBtn");
+      const importBackupBtn = $("#importBackupBtn");
+      const importBackupInput = $("#importBackupInput");
+
+      const shortcutsDialog = $("#shortcutsDialog");
+      const closeShortcutsBtn = $("#closeShortcutsBtn");
+
+      // Application state
+      const defaultPrefs = {
+        theme: window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark",
+        podiumMode: navigator.maxTouchPoints > 0,
+        touchScrollLocked: navigator.maxTouchPoints > 0,
+        fontSize: 52,
+        speed: 42,
+        sensitivity: 65,
+        silenceDelayMs: 850,
+        columnWidth: 82,
+        lineHeight: 1.55,
+        focusGuide: true,
+        edgeFade: true,
+        autoDimHud: true,
+        speechFilter: true,
+        disableAgc: true,
+        countdown: false
+      };
+
+      let appState = {
+        activeId: "",
+        talks: [],
+        prefs: { ...defaultPrefs }
+      };
+
+      // Runtime session state
+      let audioContext = null;
+      let mediaStream = null;
+      let analyser = null;
+      let audioSamples = null;
+      let animationFrameId = null;
+      let wakeLock = null;
+      let micActive = false;
+
+      let lastFrameTime = 0;
+      let lastVoiceTime = 0;
+      let voiceDetected = false;
+      let readingPaused = false;
+      let currentVelocity = 0;
+      let smoothedVolume = 0;
+      let scrollPos = 0;
+      let manualScrollUntil = 0;
+      let isPointerDownOnReader = false;
+
+      // Calibration state
+      let isCalibrating = false;
+      let calibrationEndTime = 0;
+      let calibrationSamples = [];
+
+      // Talk timer state
+      let talkElapsedMs = 0;
+      let timerRunning = false;
+      let lastHudActivityTime = 0;
+      let countdownAbort = false;
+
+      // Undo clear & debounced save
+      let lastClearedHtml = null;
+      let undoTimerId = null;
+      let saveDebounceId = null;
+      let mammothLoadPromise = null;
+
+      function createId() {
+        return "talk_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+      }
+
+      /* Safe HTML Sanitizer: preserves B/STRONG, I/EM, U, MARK, H2/H3, UL/OL/LI, P, BR, DIV */
+      function sanitizeRichHtml(rawHtml) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawHtml || "", "text/html");
+        const allowedTags = new Set(["B", "STRONG", "I", "EM", "U", "MARK", "H2", "H3", "UL", "OL", "LI", "BR", "P", "DIV"]);
+        const droppedTags = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "IFRAME", "OBJECT", "EMBED", "SVG", "MATH", "TITLE", "HEAD"]);
+
+        function cleanNode(node) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            return document.createTextNode(node.textContent);
           }
-          if (isItalic) {
-            const em = document.createElement("em");
-            wrapper.appendChild(em);
-            wrapper = em;
+          if (node.nodeType !== Node.ELEMENT_NODE) {
+            return document.createDocumentFragment();
           }
-          if (isUnderline) {
-            const u = document.createElement("u");
-            wrapper.appendChild(u);
-            wrapper = u;
+
+          const tag = node.tagName.toUpperCase();
+          if (droppedTags.has(tag)) {
+            return document.createDocumentFragment();
+          }
+
+          const fragment = document.createDocumentFragment();
+          let wrapper = fragment;
+
+          if (tag === "H1") {
+            wrapper = document.createElement("h2");
+            fragment.appendChild(wrapper);
+          } else if (allowedTags.has(tag)) {
+            wrapper = document.createElement(tag.toLowerCase());
+            fragment.appendChild(wrapper);
+          } else if (tag === "SPAN") {
+            const style = node.style;
+            const weight = style.fontWeight;
+            const isBold = weight === "bold" || weight === "bolder" || Number(weight) >= 600;
+            const isItalic = style.fontStyle === "italic";
+            const isUnderline = (style.textDecoration || style.textDecorationLine || "").includes("underline");
+            const bg = (style.backgroundColor || "").toLowerCase();
+            const isHighlighted = Boolean(bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)" && bg !== "inherit" && bg !== "initial" && bg !== "rgb(255, 255, 255)");
+
+            if (isHighlighted) {
+              const mark = document.createElement("mark");
+              wrapper.appendChild(mark);
+              wrapper = mark;
+            }
+            if (isBold) {
+              const strong = document.createElement("strong");
+              wrapper.appendChild(strong);
+              wrapper = strong;
+            }
+            if (isItalic) {
+              const em = document.createElement("em");
+              wrapper.appendChild(em);
+              wrapper = em;
+            }
+            if (isUnderline) {
+              const u = document.createElement("u");
+              wrapper.appendChild(u);
+              wrapper = u;
+            }
+          }
+
+          for (const child of node.childNodes) {
+            wrapper.appendChild(cleanNode(child));
+          }
+
+          if (tag === "H4" || tag === "H5" || tag === "H6" || tag === "TR") {
+            wrapper.appendChild(document.createElement("br"));
+          }
+
+          return fragment;
+        }
+
+        const container = document.createElement("div");
+        for (const child of doc.body.childNodes) {
+          container.appendChild(cleanNode(child));
+        }
+        return container.innerHTML;
+      }
+
+      /* Lightweight Markdown -> safe HTML converter for .md imports */
+      function markdownToHtml(md) {
+        const escapeHtml = (s) => s
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+
+        const formatInline = (s) => escapeHtml(s)
+          .replace(/==(.+?)==/g, "<mark>$1</mark>")
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/__(.+?)__/g, "<strong>$1</strong>")
+          .replace(/\*(.+?)\*/g, "<em>$1</em>")
+          .replace(/_(.+?)_/g, "<em>$1</em>");
+
+        const lines = md.replace(/\r\n/g, "\n").split("\n");
+        const out = [];
+        let inUl = false;
+        let inOl = false;
+
+        const closeLists = () => {
+          if (inUl) { out.push("</ul>"); inUl = false; }
+          if (inOl) { out.push("</ol>"); inOl = false; }
+        };
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) {
+            closeLists();
+            continue;
+          }
+          const headingMatch = line.match(/^#{1,3}\s+(.+)$/);
+          if (headingMatch) {
+            closeLists();
+            out.push(`<h2>${formatInline(headingMatch[1])}</h2>`);
+            continue;
+          }
+          const ulMatch = line.match(/^[-*+]\s+(.+)$/);
+          if (ulMatch) {
+            if (inOl) { out.push("</ol>"); inOl = false; }
+            if (!inUl) { out.push("<ul>"); inUl = true; }
+            out.push(`<li>${formatInline(ulMatch[1])}</li>`);
+            continue;
+          }
+          const olMatch = line.match(/^\d+\.\s+(.+)$/);
+          if (olMatch) {
+            if (inUl) { out.push("</ul>"); inUl = false; }
+            if (!inOl) { out.push("<ol>"); inOl = true; }
+            out.push(`<li>${formatInline(olMatch[1])}</li>`);
+            continue;
+          }
+          closeLists();
+          out.push(`<p>${formatInline(line)}</p>`);
+        }
+        closeLists();
+        return sanitizeRichHtml(out.join(""));
+      }
+
+      /* Enhance reader DOM: convert short [UPPERCASE CUE] tokens into styled badges & index headings */
+      function buildReaderContent(cleanHtml) {
+        readerText.innerHTML = cleanHtml;
+
+        // Transform bracketed delivery cues like [PAUSE], [LOOK UP], [READ], etc.
+        const walker = document.createTreeWalker(readerText, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (/\[[A-Z0-9\s/-]{2,26}\]/.test(node.nodeValue)) {
+            textNodes.push(node);
           }
         }
 
-        for (const child of node.childNodes) {
-          wrapper.appendChild(cleanNode(child));
+        const cueRegex = /(\[[A-Z0-9\s/-]{2,26}\])/g;
+        for (const textNode of textNodes) {
+          const parts = textNode.nodeValue.split(cueRegex);
+          if (parts.length <= 1) continue;
+          const frag = document.createDocumentFragment();
+          for (const part of parts) {
+            if (!part) continue;
+            if (/^\[[A-Z0-9\s/-]{2,26}\]$/.test(part)) {
+              const chip = document.createElement("span");
+              chip.className = "cue-chip";
+              chip.textContent = part.slice(1, -1).trim();
+              frag.appendChild(chip);
+            } else {
+              frag.appendChild(document.createTextNode(part));
+            }
+          }
+          textNode.parentNode.replaceChild(frag, textNode);
         }
 
-        if (tag === "LI" || tag === "H1" || tag === "H2" || tag === "H3") {
-          wrapper.appendChild(document.createElement("br"));
+        // Populate section jump menu from headings
+        const headings = Array.from(readerText.querySelectorAll("h2, h3"));
+        sectionJumpList.innerHTML = "";
+        if (headings.length > 0) {
+          sectionsBtn.classList.remove("hidden");
+          headings.forEach((h, idx) => {
+            const label = (h.textContent || "").trim() || `Section ${idx + 1}`;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "section-jump-btn";
+            btn.textContent = `${idx + 1}. ${label}`;
+            btn.addEventListener("click", () => {
+              const targetTop = Math.max(0, h.offsetTop - readerViewport.clientHeight * 0.25);
+              scrollPos = targetTop;
+              readerViewport.scrollTop = targetTop;
+              updateScrollProgress();
+              closeReaderPopovers();
+              readerViewport.focus();
+            });
+            sectionJumpList.appendChild(btn);
+          });
+        } else {
+          sectionsBtn.classList.add("hidden");
         }
-
-        return fragment;
       }
 
-      const container = document.createElement("div");
-      for (const child of doc.body.childNodes) {
-        container.appendChild(cleanNode(child));
+      /* Persistence & Legacy Migration */
+      function getActiveTalk() {
+        return appState.talks.find((t) => t.id === appState.activeId) || appState.talks[0];
       }
-      return container.innerHTML;
-    }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          scriptHtml: scriptInput.innerHTML,
-          fontSize: Number(fontSizeInput.value),
-          speed: Number(speedInput.value),
-          sensitivity: Number(sensitivityInput.value),
-          theme: currentTheme
-        }));
-      } catch (_) {}
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("voicefollow_teleprompter_v2");
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (typeof saved.scriptHtml === "string") {
-          scriptInput.innerHTML = sanitizeRichHtml(saved.scriptHtml);
-        } else if (typeof saved.script === "string") {
-          scriptInput.textContent = saved.script;
+      function persistNow() {
+        if (saveDebounceId) {
+          clearTimeout(saveDebounceId);
+          saveDebounceId = null;
         }
-        if (typeof saved.fontSize === "number") fontSizeInput.value = saved.fontSize;
-        if (typeof saved.speed === "number") speedInput.value = saved.speed;
-        if (typeof saved.sensitivity === "number") sensitivityInput.value = saved.sensitivity;
-        if (saved.theme === "light" || saved.theme === "dark") currentTheme = saved.theme;
-      } catch (_) {}
-    }
-
-    function applyTheme(theme) {
-      currentTheme = theme;
-      document.documentElement.dataset.theme = theme;
-      const isDark = theme === "dark";
-      metaThemeColor.content = isDark ? "#10151c" : "#f2f4f7";
-      setupThemeIcon.textContent = isDark ? "☀️" : "🌙";
-      setupThemeLabel.textContent = isDark ? "Light mode" : "Dark mode";
-      readerThemeIcon.textContent = isDark ? "☀️" : "🌙";
-      readerThemeLabel.textContent = isDark ? "Light" : "Dark";
-      saveState();
-    }
-
-    function toggleTheme() {
-      applyTheme(currentTheme === "dark" ? "light" : "dark");
-    }
-
-    function setFontSize(px) {
-      const clamped = Math.max(28, Math.min(96, Number(px)));
-      fontSizeInput.value = clamped;
-      fontSizeValue.textContent = `${clamped} px`;
-      readerFontReadout.textContent = `${clamped}px`;
-      readerText.style.setProperty("--reader-font-size", `${clamped}px`);
-      saveState();
-    }
-
-    function setSpeed(pxPerSec) {
-      const clamped = Math.max(10, Math.min(120, Number(pxPerSec)));
-      speedInput.value = clamped;
-      speedValue.textContent = `${clamped} px/s`;
-      readerSpeedReadout.textContent = `${clamped} px/s`;
-      saveState();
-    }
-
-    function updateSensitivityLabel() {
-      sensitivityValue.textContent = `${sensitivityInput.value}%`;
-      saveState();
-    }
-
-    function updateScriptStats() {
-      const text = (scriptInput.innerText || "").trim();
-      const words = text ? text.split(/\s+/).length : 0;
-      const minutes = Math.max(words > 0 ? 1 : 0, Math.round(words / 145));
-      scriptStats.textContent = `${words.toLocaleString()} word${words === 1 ? "" : "s"} • ~${minutes} min`;
-      saveState();
-    }
-
-    function updateScrollProgress() {
-      const maxScroll = readerViewport.scrollHeight - readerViewport.clientHeight;
-      if (maxScroll <= 0) {
-        progressReadout.textContent = "100%";
-        return;
-      }
-      const pct = Math.min(100, Math.max(0, Math.round((readerViewport.scrollTop / maxScroll) * 100)));
-      progressReadout.textContent = `${pct}%`;
-    }
-
-    function setStatus(message, state) {
-      statusText.textContent = message;
-      status.dataset.state = state;
-    }
-
-    function getVoiceThreshold() {
-      return 0.08 - (Number(sensitivityInput.value) / 100) * 0.075;
-    }
-
-    function showSetupError(message) {
-      setupError.textContent = message;
-      setupError.classList.remove("hidden");
-    }
-
-    function clearSetupError() {
-      setupError.textContent = "";
-      setupError.classList.add("hidden");
-    }
-
-    /* Handle rich-text paste cleanly (strips messy fonts/colors, keeps B/I/U) */
-    scriptInput.addEventListener("paste", (event) => {
-      event.preventDefault();
-      const htmlData = event.clipboardData.getData("text/html");
-      const textData = event.clipboardData.getData("text/plain");
-      if (htmlData) {
-        document.execCommand("insertHTML", false, sanitizeRichHtml(htmlData));
-      } else {
-        document.execCommand("insertText", false, textData);
-      }
-      updateScriptStats();
-    });
-
-    /* Formatting toolbar buttons */
-    function applyFormat(command) {
-      scriptInput.focus();
-      document.execCommand(command, false, null);
-      updateScriptStats();
-    }
-    boldBtn.addEventListener("click", () => applyFormat("bold"));
-    italicBtn.addEventListener("click", () => applyFormat("italic"));
-    underlineBtn.addEventListener("click", () => applyFormat("underline"));
-
-    /* File import handler (.docx, .html, .txt) */
-    importFileBtn.addEventListener("click", () => fileImportInput.click());
-    fileImportInput.addEventListener("change", (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
-      clearSetupError();
-
-      const lowerName = file.name.toLowerCase();
-      const reader = new FileReader();
-
-      if (lowerName.endsWith(".docx")) {
-        if (typeof mammoth === "undefined") {
-          showSetupError("Could not load the .docx reader. Make sure you are online, or import an .html/.txt file instead.");
-          return;
-        }
-        reader.onload = (e) => {
-          mammoth.convertToHtml({ arrayBuffer: e.target.result })
-            .then((result) => {
-              scriptInput.innerHTML = sanitizeRichHtml(result.value);
-              updateScriptStats();
-            })
-            .catch(() => showSetupError("Could not read this .docx file. Try exporting it as .html or .txt."));
-        };
-        reader.readAsArrayBuffer(file);
-      } else if (lowerName.endsWith(".html") || lowerName.endsWith(".htm")) {
-        reader.onload = (e) => {
-          scriptInput.innerHTML = sanitizeRichHtml(e.target.result);
-          updateScriptStats();
-        };
-        reader.readAsText(file);
-      } else {
-        reader.onload = (e) => {
-          scriptInput.textContent = e.target.result;
-          updateScriptStats();
-        };
-        reader.readAsText(file);
-      }
-
-      fileImportInput.value = "";
-    });
-
-    async function requestWakeLock() {
-      try {
-        if ("wakeLock" in navigator) {
-          wakeLock = await navigator.wakeLock.request("screen");
-        }
-      } catch (_) {}
-    }
-
-    async function releaseWakeLock() {
-      if (wakeLock) {
         try {
-          await wakeLock.release();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         } catch (_) {}
-        wakeLock = null;
       }
-    }
 
-    function calculateVolume() {
-      analyser.getFloatTimeDomainData(audioSamples);
-      let sum = 0;
-      for (const sample of audioSamples) {
-        sum += sample * sample;
+      function scheduleSave() {
+        if (saveDebounceId) clearTimeout(saveDebounceId);
+        saveDebounceId = setTimeout(persistNow, 280);
       }
-      return Math.sqrt(sum / audioSamples.length);
-    }
 
-    function monitorVoice(timestamp) {
-      if (!analyser) return;
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.talks) && parsed.talks.length > 0) {
+              appState.talks = parsed.talks.map((t) => ({
+                id: String(t.id || createId()),
+                title: String(t.title || "Untitled Talk"),
+                html: sanitizeRichHtml(String(t.html || "")),
+                targetMinutes: Number(t.targetMinutes) || 0,
+                updatedAt: Number(t.updatedAt) || Date.now()
+              }));
+              appState.activeId = parsed.activeId || appState.talks[0].id;
+              appState.prefs = { ...defaultPrefs, ...(parsed.prefs || {}) };
+              return;
+            }
+          }
 
-      const volume = calculateVolume();
-      const meterPercent = Math.min(100, Math.round(volume * 900));
-      volumeLevel.style.width = `${meterPercent}%`;
+          // Migrate cleanly from v3 / v2 if present
+          for (const legacyKey of LEGACY_KEYS) {
+            const legacyRaw = localStorage.getItem(legacyKey);
+            if (!legacyRaw) continue;
+            const saved = JSON.parse(legacyRaw);
+            const html = typeof saved.scriptHtml === "string"
+              ? sanitizeRichHtml(saved.scriptHtml)
+              : typeof saved.script === "string"
+                ? sanitizeRichHtml(saved.script.replace(/\n/g, "<br>"))
+                : "";
+            const firstTalk = {
+              id: createId(),
+              title: "My Talk",
+              html,
+              targetMinutes: 10,
+              updatedAt: Date.now()
+            };
+            appState.talks = [firstTalk];
+            appState.activeId = firstTalk.id;
+            if (typeof saved.fontSize === "number") appState.prefs.fontSize = saved.fontSize;
+            if (typeof saved.speed === "number") appState.prefs.speed = saved.speed;
+            if (typeof saved.sensitivity === "number") appState.prefs.sensitivity = saved.sensitivity;
+            if (THEMES.includes(saved.theme)) appState.prefs.theme = saved.theme;
+            persistNow();
+            return;
+          }
+        } catch (_) {}
 
-      if (readingPaused) {
-        lastVoiceTime = timestamp;
-      } else if (volume >= getVoiceThreshold()) {
-        lastVoiceTime = timestamp;
-        if (!voiceDetected) {
-          voiceDetected = true;
-          setStatus("Speaking — scrolling", "speaking");
+        // Brand-new default talk
+        const starter = {
+          id: createId(),
+          title: "Untitled Talk",
+          html: "",
+          targetMinutes: 10,
+          updatedAt: Date.now()
+        };
+        appState.talks = [starter];
+        appState.activeId = starter.id;
+      }
+
+      function loadTalkIntoEditor(talk) {
+        if (!talk) return;
+        appState.activeId = talk.id;
+        talkTitleInput.value = talk.title;
+        scriptInput.innerHTML = sanitizeRichHtml(talk.html);
+        cleanupEmptyEditor();
+        const mins = String(talk.targetMinutes ?? 0);
+        targetMinutesInput.value = Array.from(targetMinutesInput.options).some((o) => o.value === mins) ? mins : "0";
+        updateScriptStats(false);
+        updateLibraryBadge();
+        scheduleSave();
+      }
+
+      function syncActiveTalkFromEditor() {
+        const talk = getActiveTalk();
+        if (!talk) return;
+        cleanupEmptyEditor();
+        talk.title = talkTitleInput.value.trim() || "Untitled Talk";
+        talk.html = scriptInput.innerHTML;
+        talk.targetMinutes = Number(targetMinutesInput.value) || 0;
+        talk.updatedAt = Date.now();
+        scheduleSave();
+      }
+
+      function cleanupEmptyEditor() {
+        const text = (scriptInput.innerText || "").replace(/\u200B/g, "").trim();
+        if (!text && scriptInput.innerHTML !== "") {
+          scriptInput.innerHTML = "";
         }
-      } else if (voiceDetected && timestamp - lastVoiceTime >= silenceDelayMs) {
-        voiceDetected = false;
-        setStatus("Paused — waiting for your voice", "waiting");
       }
 
-      if (voiceDetected && lastFrameTime > 0) {
-        const elapsedSeconds = Math.min((timestamp - lastFrameTime) / 1000, 0.1);
-        readerViewport.scrollTop += Number(speedInput.value) * elapsedSeconds;
-        updateScrollProgress();
+      function updateLibraryBadge() {
+        talksCountBadge.textContent = String(appState.talks.length);
+      }
 
-        if (readerViewport.scrollTop + readerViewport.clientHeight >= readerViewport.scrollHeight - 2) {
-          voiceDetected = false;
-          readingPaused = true;
-          pauseButton.textContent = "Resume";
-          pauseButton.setAttribute("aria-pressed", "true");
-          setStatus("End of script", "waiting");
+      /* Theme & Preferences Synchronization */
+      function applyTheme(theme) {
+        const valid = THEMES.includes(theme) ? theme : "dark";
+        appState.prefs.theme = valid;
+        document.documentElement.dataset.theme = valid;
+        const meta = THEME_META[valid];
+        metaThemeColor.content = meta.color;
+        setupThemeIcon.innerHTML = meta.icon;
+        setupThemeLabel.textContent = meta.label;
+        readerThemeIcon.innerHTML = meta.icon;
+        readerThemeLabel.textContent = `Theme: ${meta.label}`;
+        scheduleSave();
+      }
+
+      function cycleTheme() {
+        const idx = THEMES.indexOf(appState.prefs.theme);
+        applyTheme(THEMES[(idx + 1) % THEMES.length]);
+      }
+
+      function setFontSize(px) {
+        const clamped = Math.max(28, Math.min(96, Math.round(Number(px))));
+        appState.prefs.fontSize = clamped;
+        fontSizeInput.value = clamped;
+        fontSizeValue.textContent = `${clamped} px`;
+        readerFontReadout.textContent = `${clamped}px`;
+        readerText.style.setProperty("--reader-font-size", `${clamped}px`);
+        focusGuide.style.setProperty("--reader-font-size", `${clamped}px`);
+        scheduleSave();
+      }
+
+      function setSpeed(pxPerSec) {
+        const clamped = Math.max(10, Math.min(120, Math.round(Number(pxPerSec))));
+        appState.prefs.speed = clamped;
+        speedInput.value = clamped;
+        speedValue.textContent = `${clamped} px/s`;
+        readerSpeedReadout.textContent = `${clamped}`;
+        scheduleSave();
+      }
+
+      function getVoiceThreshold() {
+        // Maps sensitivity 0..100 -> RMS threshold 0.085 (least sensitive) down to 0.004 (most sensitive)
+        return 0.085 - (appState.prefs.sensitivity / 100) * 0.081;
+      }
+
+      function updateThresholdMarker() {
+        const thresholdPercent = Math.min(96, Math.max(4, Math.round(getVoiceThreshold() * 900)));
+        thresholdMarker.style.left = `${thresholdPercent}%`;
+      }
+
+      function setSensitivity(val) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(val))));
+        appState.prefs.sensitivity = clamped;
+        sensitivityInput.value = clamped;
+        liveSensitivityInput.value = clamped;
+        sensitivityValue.textContent = `${clamped}%`;
+        liveSensitivityValue.textContent = `${clamped}%`;
+        updateThresholdMarker();
+        scheduleSave();
+      }
+
+      function setSilenceDelay(ms) {
+        const clamped = Math.max(350, Math.min(2000, Math.round(Number(ms))));
+        appState.prefs.silenceDelayMs = clamped;
+        silenceDelayInput.value = clamped;
+        liveSilenceInput.value = clamped;
+        silenceDelayValue.textContent = `${clamped} ms`;
+        liveSilenceValue.textContent = `${clamped} ms`;
+        scheduleSave();
+      }
+
+      function setColumnWidth(pct) {
+        const clamped = Math.max(55, Math.min(100, Math.round(Number(pct))));
+        appState.prefs.columnWidth = clamped;
+        columnWidthInput.value = clamped;
+        liveWidthInput.value = clamped;
+        columnWidthValue.textContent = `${clamped}%`;
+        liveWidthValue.textContent = `${clamped}%`;
+        readerText.style.setProperty("--reader-width", `${clamped}%`);
+        scheduleSave();
+      }
+
+      function setLineHeight(val) {
+        const clamped = Math.max(1.25, Math.min(2.0, Math.round(Number(val) * 20) / 20));
+        appState.prefs.lineHeight = clamped;
+        lineHeightInput.value = clamped;
+        liveLineHeightInput.value = clamped;
+        lineHeightValue.textContent = clamped.toFixed(2);
+        liveLineHeightValue.textContent = clamped.toFixed(2);
+        readerText.style.setProperty("--reader-line-height", String(clamped));
+        focusGuide.style.setProperty("--reader-line-height", String(clamped));
+        scheduleSave();
+      }
+
+      function setFocusGuide(enabled) {
+        appState.prefs.focusGuide = Boolean(enabled);
+        focusGuideToggle.checked = appState.prefs.focusGuide;
+        liveFocusGuideToggle.checked = appState.prefs.focusGuide;
+        focusGuide.classList.toggle("hidden", !appState.prefs.focusGuide);
+        scheduleSave();
+      }
+
+      function setEdgeFade(enabled) {
+        appState.prefs.edgeFade = Boolean(enabled);
+        edgeFadeToggle.checked = appState.prefs.edgeFade;
+        liveEdgeFadeToggle.checked = appState.prefs.edgeFade;
+        readerViewport.classList.toggle("edge-fade", appState.prefs.edgeFade);
+        scheduleSave();
+      }
+
+      function setAutoDimHud(enabled) {
+        appState.prefs.autoDimHud = Boolean(enabled);
+        autoDimHudToggle.checked = appState.prefs.autoDimHud;
+        liveAutoDimToggle.checked = appState.prefs.autoDimHud;
+        if (!appState.prefs.autoDimHud) {
+          readingView.classList.remove("hud-dimmed");
         }
+        scheduleSave();
       }
 
-      lastFrameTime = timestamp;
-      animationFrameId = requestAnimationFrame(monitorVoice);
-    }
-
-    async function stopListening() {
-      if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
-        animationFrameId = undefined;
+      function setPodiumMode(enabled) {
+        appState.prefs.podiumMode = Boolean(enabled);
+        podiumModeToggle.checked = appState.prefs.podiumMode;
+        readingView.classList.toggle("podium-mode", appState.prefs.podiumMode);
+        scheduleSave();
       }
-      if (mediaStream) {
-        for (const track of mediaStream.getTracks()) {
-          track.stop();
+
+      function setTouchScrollLocked(locked) {
+        appState.prefs.touchScrollLocked = Boolean(locked);
+        readerViewport.classList.toggle("manual-scroll-locked", appState.prefs.touchScrollLocked);
+        touchLockButton.setAttribute("aria-pressed", String(appState.prefs.touchScrollLocked));
+        touchLockButton.textContent = appState.prefs.touchScrollLocked ? "Unlock swipes" : "Lock swipes";
+        touchLockButton.setAttribute(
+          "aria-label",
+          appState.prefs.touchScrollLocked ? "Unlock manual script scrolling" : "Lock manual script scrolling"
+        );
+        touchLockButton.title = appState.prefs.touchScrollLocked
+          ? "Allow manual script swipes"
+          : "Prevent accidental script swipes";
+        if (appState.prefs.touchScrollLocked) {
+          isPointerDownOnReader = false;
+          currentVelocity = 0;
+          scrollPos = readerViewport.scrollTop;
         }
-        mediaStream = undefined;
+        scheduleSave();
       }
-      if (audioContext && audioContext.state !== "closed") {
-        await audioContext.close();
+
+      function updateScriptStats(shouldSync = true) {
+        const text = (scriptInput.innerText || "").trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        const minutes = words === 0 ? 0 : Math.max(1, Math.round(words / 140));
+        scriptStats.textContent = `${words.toLocaleString()} word${words === 1 ? "" : "s"} • ~${minutes} min`;
+        if (shouldSync) syncActiveTalkFromEditor();
       }
-      audioContext = undefined;
-      analyser = undefined;
-      audioSamples = undefined;
-      voiceDetected = false;
-      readingPaused = false;
-      pauseButton.textContent = "Pause";
-      pauseButton.setAttribute("aria-pressed", "false");
-      lastFrameTime = 0;
-      volumeLevel.style.width = "0";
-      await releaseWakeLock();
 
-      readingView.classList.add("hidden");
-      setupView.classList.remove("hidden");
-    }
+      function showSetupError(message) {
+        setupError.textContent = message;
+        setupError.classList.remove("hidden");
+      }
 
-    async function startListening() {
-      clearSetupError();
-      const plainText = (scriptInput.innerText || "").trim();
-      if (!plainText) {
-        showSetupError("Paste, type, or import your script before starting.");
+      function clearSetupError() {
+        setupError.textContent = "";
+        setupError.classList.add("hidden");
+      }
+
+      /* Editor Formatting Controls */
+      function toggleHighlightSelection() {
         scriptInput.focus();
-        return;
-      }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        showSetupError("Microphone access is unavailable in this browser. Open the page over HTTPS or localhost.");
-        return;
-      }
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0) return;
 
-      startButton.disabled = true;
-      startButton.textContent = "Requesting microphone…";
-
-      try {
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
+        // Check if cursor/selection is already inside a <mark>
+        let node = sel.anchorNode;
+        let markEl = null;
+        while (node && node !== scriptInput) {
+          if (node.nodeType === Node.ELEMENT_NODE && node.tagName === "MARK") {
+            markEl = node;
+            break;
           }
-        });
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) {
-          throw new Error("Audio activity detection is not supported by this browser.");
+          node = node.parentNode;
         }
 
-        audioContext = new AudioContextClass();
-        await audioContext.resume();
-        const source = audioContext.createMediaStreamSource(mediaStream);
-        analyser = audioContext.createAnalyser();
-        analyser.fftSize = 1024;
-        audioSamples = new Float32Array(analyser.fftSize);
-        source.connect(analyser);
-
-        readerText.innerHTML = sanitizeRichHtml(scriptInput.innerHTML);
-        readerViewport.scrollTop = 0;
-        updateScrollProgress();
-        readingPaused = false;
-        pauseButton.textContent = "Pause";
-        pauseButton.setAttribute("aria-pressed", "false");
-        setStatus("Waiting for your voice", "waiting");
-
-        setupView.classList.add("hidden");
-        readingView.classList.remove("hidden");
-        await requestWakeLock();
-
-        lastFrameTime = 0;
-        animationFrameId = requestAnimationFrame(monitorVoice);
-      } catch (error) {
-        if (mediaStream) {
-          for (const track of mediaStream.getTracks()) {
-            track.stop();
+        if (markEl) {
+          const parent = markEl.parentNode;
+          while (markEl.firstChild) parent.insertBefore(markEl.firstChild, markEl);
+          parent.removeChild(markEl);
+        } else if (!sel.isCollapsed) {
+          const range = sel.getRangeAt(0);
+          const mark = document.createElement("mark");
+          try {
+            range.surroundContents(mark);
+          } catch (_) {
+            const frag = range.extractContents();
+            mark.appendChild(frag);
+            range.insertNode(mark);
           }
-          mediaStream = undefined;
+        }
+        updateScriptStats();
+        updateFormatButtonStates();
+      }
+
+      function toggleHeadingSelection() {
+        scriptInput.focus();
+        const block = document.queryCommandValue("formatBlock").toLowerCase();
+        document.execCommand("formatBlock", false, block === "h2" ? "p" : "h2");
+        updateScriptStats();
+        updateFormatButtonStates();
+      }
+
+      function insertCueToken(cueText) {
+        scriptInput.focus();
+        document.execCommand("insertText", false, ` ${cueText} `);
+        cueDropdown.classList.add("hidden");
+        cueMenuBtn.setAttribute("aria-expanded", "false");
+        updateScriptStats();
+      }
+
+      function updateFormatButtonStates() {
+        if (document.activeElement !== scriptInput) return;
+        try {
+          boldBtn.setAttribute("aria-pressed", String(document.queryCommandState("bold")));
+          italicBtn.setAttribute("aria-pressed", String(document.queryCommandState("italic")));
+          underlineBtn.setAttribute("aria-pressed", String(document.queryCommandState("underline")));
+          bulletBtn.setAttribute("aria-pressed", String(document.queryCommandState("insertUnorderedList")));
+          const block = (document.queryCommandValue("formatBlock") || "").toLowerCase();
+          headingBtn.setAttribute("aria-pressed", String(block === "h2" || block === "h3"));
+
+          const sel = window.getSelection();
+          let inMark = false;
+          let node = sel?.anchorNode;
+          while (node && node !== scriptInput) {
+            if (node.nodeType === Node.ELEMENT_NODE && node.tagName === "MARK") {
+              inMark = true;
+              break;
+            }
+            node = node.parentNode;
+          }
+          highlightBtn.setAttribute("aria-pressed", String(inMark));
+        } catch (_) {}
+      }
+
+      /* Lazy-load Mammoth.js only when importing a .docx file */
+      function ensureMammothLoaded() {
+        if (typeof window.mammoth !== "undefined") return Promise.resolve(window.mammoth);
+        if (mammothLoadPromise) return mammothLoadPromise;
+
+        const urls = [
+          "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js",
+          "https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"
+        ];
+
+        mammothLoadPromise = new Promise((resolve, reject) => {
+          let attempt = 0;
+          const tryNext = () => {
+            if (attempt >= urls.length) {
+              mammothLoadPromise = null;
+              reject(new Error("Offline or blocked"));
+              return;
+            }
+            const script = document.createElement("script");
+            script.src = urls[attempt++];
+            script.async = true;
+            script.onload = () => (typeof window.mammoth !== "undefined" ? resolve(window.mammoth) : tryNext());
+            script.onerror = tryNext;
+            document.head.appendChild(script);
+          };
+          tryNext();
+        });
+        return mammothLoadPromise;
+      }
+
+      async function handleImportedFile(file) {
+        if (!file) return;
+        clearSetupError();
+        const lowerName = file.name.toLowerCase();
+        const baseTitle = file.name.replace(/\.[^.]+$/, "").trim();
+
+        try {
+          if (lowerName.endsWith(".docx")) {
+            importFileBtn.disabled = true;
+            const mammothLib = await ensureMammothLoaded();
+            const buffer = await file.arrayBuffer();
+            const result = await mammothLib.convertToHtml({ arrayBuffer: buffer });
+            scriptInput.innerHTML = sanitizeRichHtml(result.value);
+          } else if (lowerName.endsWith(".html") || lowerName.endsWith(".htm")) {
+            const html = await file.text();
+            scriptInput.innerHTML = sanitizeRichHtml(html);
+          } else if (lowerName.endsWith(".md")) {
+            const md = await file.text();
+            scriptInput.innerHTML = markdownToHtml(md);
+          } else {
+            const txt = await file.text();
+            const paragraphs = txt.replace(/\r\n/g, "\n").split(/\n{2,}/)
+              .map((p) => `<p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>")}</p>`)
+              .join("");
+            scriptInput.innerHTML = sanitizeRichHtml(paragraphs);
+          }
+
+          if (baseTitle && (!talkTitleInput.value.trim() || talkTitleInput.value.trim() === "Untitled Talk")) {
+            talkTitleInput.value = baseTitle;
+          }
+          updateScriptStats();
+        } catch (err) {
+          if (lowerName.endsWith(".docx")) {
+            showSetupError("Could not read this .docx file. Make sure you are online for .docx import, or import an .html, .md, or .txt file instead.");
+          } else {
+            showSetupError("Could not read that file. Please try another .docx, .html, .md, or .txt file.");
+          }
+        } finally {
+          importFileBtn.disabled = false;
+        }
+      }
+
+      /* Saved Talks Library UI */
+      function formatShortDate(ts) {
+        try {
+          return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(ts));
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function countWordsInHtml(html) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = html || "";
+        const txt = (tmp.textContent || "").trim();
+        return txt ? txt.split(/\s+/).length : 0;
+      }
+
+      function renderTalkLibrary() {
+        syncActiveTalkFromEditor();
+        talkList.innerHTML = "";
+
+        const sorted = [...appState.talks].sort((a, b) => b.updatedAt - a.updatedAt);
+        for (const talk of sorted) {
+          const isActive = talk.id === appState.activeId;
+          const words = countWordsInHtml(talk.html);
+          const mins = words === 0 ? 0 : Math.max(1, Math.round(words / 140));
+
+          const card = document.createElement("div");
+          card.className = "talk-card" + (isActive ? " active" : "");
+
+          const info = document.createElement("div");
+          info.className = "talk-card-info";
+          info.innerHTML = `
+            <div class="talk-card-title"></div>
+            <div class="talk-card-meta">${words.toLocaleString()} words • ~${mins} min${talk.targetMinutes ? ` • Goal ${talk.targetMinutes}m` : ""} • ${formatShortDate(talk.updatedAt)}</div>
+          `;
+          info.querySelector(".talk-card-title").textContent = talk.title || "Untitled Talk";
+          info.addEventListener("click", () => {
+            loadTalkIntoEditor(talk);
+            libraryDialog.close();
+          });
+
+          const actions = document.createElement("div");
+          actions.className = "talk-card-actions";
+
+          const dupBtn = document.createElement("button");
+          dupBtn.type = "button";
+          dupBtn.className = "secondary-button";
+          dupBtn.textContent = "Copy";
+          dupBtn.addEventListener("click", () => {
+            const copy = {
+              id: createId(),
+              title: `${talk.title} (Copy)`,
+              html: talk.html,
+              targetMinutes: talk.targetMinutes,
+              updatedAt: Date.now()
+            };
+            appState.talks.unshift(copy);
+            loadTalkIntoEditor(copy);
+            renderTalkLibrary();
+            persistNow();
+          });
+          actions.appendChild(dupBtn);
+
+          if (appState.talks.length > 1) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "ghost-button";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", () => {
+              appState.talks = appState.talks.filter((t) => t.id !== talk.id);
+              if (appState.activeId === talk.id) {
+                loadTalkIntoEditor(appState.talks[0]);
+              }
+              updateLibraryBadge();
+              renderTalkLibrary();
+              persistNow();
+            });
+            actions.appendChild(delBtn);
+          }
+
+          card.appendChild(info);
+          card.appendChild(actions);
+          talkList.appendChild(card);
+        }
+      }
+
+      /* Wake Lock */
+      function setWakeLockStatus(message, state) {
+        wakeLockStatus.textContent = message;
+        wakeLockStatus.dataset.state = state;
+      }
+
+      function updateOrientationStatus() {
+        const orientationType = window.screen.orientation?.type;
+        const isLandscape = typeof orientationType === "string"
+          ? orientationType.startsWith("landscape")
+          : window.innerWidth >= window.innerHeight;
+        orientationStatus.textContent = isLandscape ? "Landscape" : "Portrait";
+      }
+
+      async function requestWakeLock() {
+        if (!("wakeLock" in navigator)) {
+          setWakeLockStatus("Wake lock unavailable — keep display awake manually", "warning");
+          return false;
+        }
+
+        try {
+          const requestedLock = await navigator.wakeLock.request("screen");
+          wakeLock = requestedLock;
+          requestedLock.addEventListener("release", () => {
+            if (wakeLock !== requestedLock || readingView.classList.contains("hidden")) return;
+            wakeLock = null;
+            setWakeLockStatus("Wake lock released — keep display awake manually", "warning");
+          }, { once: true });
+          setWakeLockStatus("Screen stay-awake active", "ready");
+          return true;
+        } catch (error) {
+          wakeLock = null;
+          const message = error?.name === "NotAllowedError"
+            ? "Wake lock blocked — keep display awake manually"
+            : "Wake lock failed — keep display awake manually";
+          setWakeLockStatus(message, "warning");
+          return false;
+        }
+      }
+
+      async function releaseWakeLock() {
+        const activeLock = wakeLock;
+        wakeLock = null;
+        if (!activeLock) return;
+
+        try {
+          await activeLock.release();
+          setWakeLockStatus("Screen wake lock released", "warning");
+        } catch {
+          setWakeLockStatus("Could not release screen wake lock", "warning");
+        }
+      }
+
+      /* Timer, Progress & Live Pacing */
+      function formatClock(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function getScrollFraction() {
+        const maxScroll = readerViewport.scrollHeight - readerViewport.clientHeight;
+        if (maxScroll <= 0) return 1;
+        return Math.min(1, Math.max(0, readerViewport.scrollTop / maxScroll));
+      }
+
+      function updateScrollProgress() {
+        const frac = getScrollFraction();
+        const pct = Math.round(frac * 100);
+        progressReadout.textContent = `${pct}%`;
+        topProgressFill.style.width = `${(frac * 100).toFixed(2)}%`;
+        updateTimerAndPacingUI(frac);
+      }
+
+      function updateTimerAndPacingUI(scrollFrac = getScrollFraction()) {
+        const talk = getActiveTalk();
+        const targetMin = talk?.targetMinutes || 0;
+        const elapsedStr = formatClock(talkElapsedMs);
+
+        if (targetMin > 0) {
+          const targetMs = targetMin * 60 * 1000;
+          timerReadout.textContent = `${elapsedStr} / ${String(targetMin).padStart(2, "0")}:00`;
+          const timeFrac = Math.min(1, talkElapsedMs / targetMs);
+          topPacingMarker.classList.remove("hidden");
+          topPacingMarker.style.left = `${(timeFrac * 100).toFixed(2)}%`;
+
+          if (talkElapsedMs < 8000) {
+            paceTag.classList.add("hidden");
+          } else {
+            paceTag.classList.remove("hidden");
+            const diff = scrollFrac - (talkElapsedMs / targetMs);
+            if (talkElapsedMs > targetMs) {
+              paceTag.dataset.pace = "overtime";
+              paceTag.textContent = "Overtime";
+            } else if (diff < -0.10) {
+              paceTag.dataset.pace = "behind";
+              paceTag.textContent = "Behind";
+            } else if (diff > 0.12) {
+              paceTag.dataset.pace = "ahead";
+              paceTag.textContent = "Ahead";
+            } else {
+              paceTag.dataset.pace = "on";
+              paceTag.textContent = "On pace";
+            }
+          }
+        } else {
+          timerReadout.textContent = elapsedStr;
+          topPacingMarker.classList.add("hidden");
+          paceTag.classList.add("hidden");
+        }
+      }
+
+      function setStatus(message, state) {
+        statusText.textContent = message;
+        status.dataset.state = state;
+      }
+
+      function noteHudActivity() {
+        lastHudActivityTime = performance.now();
+        readingView.classList.remove("hud-dimmed");
+      }
+
+      function closeReaderPopovers() {
+        tunePopover.classList.add("hidden");
+        sectionsPopover.classList.add("hidden");
+        tuneBtn.setAttribute("aria-expanded", "false");
+        sectionsBtn.setAttribute("aria-expanded", "false");
+      }
+
+      /* Audio Measurement & Room Noise Calibration */
+      function calculateVolume() {
+        analyser.getFloatTimeDomainData(audioSamples);
+        let sum = 0;
+        for (let i = 0; i < audioSamples.length; i++) {
+          const s = audioSamples[i];
+          sum += s * s;
+        }
+        return Math.sqrt(sum / audioSamples.length);
+      }
+
+      function startRoomCalibration() {
+        if (!micActive || !analyser) return;
+        isCalibrating = true;
+        calibrationSamples = [];
+        calibrationEndTime = performance.now() + 1500;
+        voiceDetected = false;
+        currentVelocity = 0;
+        calibrateBtn.disabled = true;
+        calibrateBtn.textContent = "Listening…";
+        setStatus("Stay silent — calibrating room…", "calibrating");
+        noteHudActivity();
+      }
+
+      function finishRoomCalibration() {
+        isCalibrating = false;
+        calibrateBtn.disabled = false;
+        calibrateBtn.textContent = "Calibrate";
+
+        if (calibrationSamples.length > 0) {
+          calibrationSamples.sort((a, b) => a - b);
+          // Use 90th percentile ambient noise + safety margin
+          const p90 = calibrationSamples[Math.floor(calibrationSamples.length * 0.9)] || 0.005;
+          const targetThreshold = Math.min(0.082, Math.max(0.006, p90 * 2.1 + 0.005));
+          const computedSensitivity = Math.round(((0.085 - targetThreshold) / 0.081) * 100);
+          setSensitivity(computedSensitivity);
+        }
+
+        setStatus(readingPaused ? "Paused — calibrated" : "Calibrated — waiting for voice", "waiting");
+        noteHudActivity();
+      }
+
+      /* Main Animation Loop (Smooth Momentum + Sub-Pixel Accumulator + Timer) */
+      function runReaderFrame(timestamp) {
+        if (readingView.classList.contains("hidden")) return;
+
+        const dt = lastFrameTime > 0 ? Math.min((timestamp - lastFrameTime) / 1000, 0.1) : 0;
+        lastFrameTime = timestamp;
+
+        let shouldScroll = false;
+
+        if (micActive && analyser) {
+          const rawVolume = calculateVolume();
+          smoothedVolume = smoothedVolume * 0.65 + rawVolume * 0.35;
+          const meterPercent = Math.min(100, Math.round(smoothedVolume * 900));
+          volumeLevel.style.width = `${meterPercent}%`;
+
+          if (isCalibrating) {
+            calibrationSamples.push(rawVolume);
+            if (timestamp >= calibrationEndTime) {
+              finishRoomCalibration();
+            }
+          } else if (readingPaused) {
+            lastVoiceTime = timestamp;
+            voiceDetected = false;
+          } else if (rawVolume >= getVoiceThreshold()) {
+            lastVoiceTime = timestamp;
+            if (!voiceDetected) {
+              voiceDetected = true;
+              timerRunning = true;
+              setStatus("Speaking — scrolling", "speaking");
+            }
+          } else if (voiceDetected && timestamp - lastVoiceTime >= appState.prefs.silenceDelayMs) {
+            voiceDetected = false;
+            setStatus("Paused — waiting for voice", "waiting");
+          }
+
+          shouldScroll = !isCalibrating && !readingPaused && voiceDetected;
+        } else {
+          // Practice (no mic) steady scroll mode
+          shouldScroll = !readingPaused;
+        }
+
+        // Advance live talk timer once speaking/scrolling has started (until paused or finished)
+        if (timerRunning && !readingPaused && !isCalibrating && dt > 0) {
+          talkElapsedMs += dt * 1000;
+          updateTimerAndPacingUI();
+        }
+
+        // Auto-dim toolbar when smoothly speaking & popovers closed
+        if (
+          appState.prefs.autoDimHud &&
+          shouldScroll &&
+          tunePopover.classList.contains("hidden") &&
+          sectionsPopover.classList.contains("hidden") &&
+          timestamp - lastHudActivityTime > 3200
+        ) {
+          readingView.classList.add("hud-dimmed");
+        } else if (!shouldScroll) {
+          readingView.classList.remove("hud-dimmed");
+        }
+
+        // Smooth velocity damping (fast ease-in, soft ease-out) + touch/drag yield
+        const userControllingScroll = isPointerDownOnReader || timestamp < manualScrollUntil;
+        const targetVelocity = (shouldScroll && !userControllingScroll) ? appState.prefs.speed : 0;
+
+        if (dt > 0) {
+          if (userControllingScroll) {
+            currentVelocity = 0;
+            scrollPos = readerViewport.scrollTop;
+          } else {
+            const dampingRate = targetVelocity > currentVelocity ? 14 : 6.5;
+            currentVelocity += (targetVelocity - currentVelocity) * (1 - Math.exp(-dt * dampingRate));
+            if (currentVelocity < 0.3 && targetVelocity === 0) currentVelocity = 0;
+
+            if (currentVelocity > 0) {
+              scrollPos += currentVelocity * dt;
+              const maxScroll = Math.max(0, readerViewport.scrollHeight - readerViewport.clientHeight);
+              if (scrollPos >= maxScroll - 1) {
+                scrollPos = maxScroll;
+                readerViewport.scrollTop = scrollPos;
+                currentVelocity = 0;
+                voiceDetected = false;
+                readingPaused = true;
+                timerRunning = false;
+                pauseButton.textContent = "Resume";
+                pauseButton.setAttribute("aria-pressed", "true");
+                setStatus("End of script", "waiting");
+                updateScrollProgress();
+              } else {
+                readerViewport.scrollTop = scrollPos;
+                updateScrollProgress();
+              }
+            }
+          }
+        }
+
+        animationFrameId = requestAnimationFrame(runReaderFrame);
+      }
+
+      async function runCountdownIfEnabled() {
+        if (!appState.prefs.countdown) return true;
+        countdownAbort = false;
+        countdownOverlay.classList.remove("hidden");
+        for (let n = 3; n >= 1; n--) {
+          if (countdownAbort) {
+            countdownOverlay.classList.add("hidden");
+            return false;
+          }
+          countdownNumber.textContent = String(n);
+          await new Promise((r) => setTimeout(r, 850));
+        }
+        countdownOverlay.classList.add("hidden");
+        return !countdownAbort;
+      }
+
+      async function cleanupAudio() {
+        if (animationFrameId) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+        if (mediaStream) {
+          for (const track of mediaStream.getTracks()) track.stop();
+          mediaStream = null;
         }
         if (audioContext && audioContext.state !== "closed") {
-          await audioContext.close();
+          try { await audioContext.close(); } catch (_) {}
         }
-        audioContext = undefined;
-        analyser = undefined;
-        audioSamples = undefined;
-
-        const message = error.name === "NotAllowedError"
-          ? "Microphone permission was denied. Allow microphone access in your browser, then try again."
-          : error.name === "NotFoundError"
-          ? "No microphone was found. Connect a microphone and try again."
-          : error.name === "NotReadableError"
-          ? "Your microphone is busy or unavailable. Close other apps using it, then try again."
-          : error.name === "SecurityError"
-          ? "Microphone access is blocked. Open this page over HTTPS or localhost and allow microphone access."
-          : error.message || "Could not start microphone activity detection.";
-        showSetupError(message);
-      } finally {
-        startButton.disabled = false;
-        startButton.textContent = "Start voice-following";
+        audioContext = null;
+        analyser = null;
+        audioSamples = null;
+        micActive = false;
+        isCalibrating = false;
+        calibrateBtn.disabled = false;
+        calibrateBtn.textContent = "Calibrate";
+        volumeLevel.style.width = "0%";
+        smoothedVolume = 0;
       }
-    }
 
-    setupThemeToggle.addEventListener("click", toggleTheme);
-    readerThemeToggle.addEventListener("click", toggleTheme);
+      async function stopListening() {
+        countdownAbort = true;
+        countdownOverlay.classList.add("hidden");
+        closeReaderPopovers();
+        await cleanupAudio();
 
-    fontSizeInput.addEventListener("input", () => setFontSize(fontSizeInput.value));
-    fontDownBtn.addEventListener("click", () => setFontSize(Number(fontSizeInput.value) - 4));
-    fontUpBtn.addEventListener("click", () => setFontSize(Number(fontSizeInput.value) + 4));
+        voiceDetected = false;
+        readingPaused = false;
+        timerRunning = false;
+        currentVelocity = 0;
+        lastFrameTime = 0;
+        pauseButton.textContent = "Pause";
+        pauseButton.setAttribute("aria-pressed", "false");
+        readingView.classList.remove("hud-dimmed");
 
-    speedInput.addEventListener("input", () => setSpeed(speedInput.value));
-    speedDownBtn.addEventListener("click", () => setSpeed(Number(speedInput.value) - 5));
-    speedUpBtn.addEventListener("click", () => setSpeed(Number(speedInput.value) + 5));
+        await releaseWakeLock();
+        if (document.fullscreenElement) {
+          try { await document.exitFullscreen(); } catch (_) {}
+        }
 
-    sensitivityInput.addEventListener("input", updateSensitivityLabel);
-    scriptInput.addEventListener("input", updateScriptStats);
-    clearScriptBtn.addEventListener("click", () => {
-      scriptInput.innerHTML = "";
-      updateScriptStats();
-      scriptInput.focus();
-    });
+        readingView.classList.add("hidden");
+        setupView.classList.remove("hidden");
+      }
 
-    readerViewport.addEventListener("scroll", updateScrollProgress, { passive: true });
-    startButton.addEventListener("click", startListening);
-    stopButton.addEventListener("click", stopListening);
+      async function startSession({ useMic }) {
+        clearSetupError();
+        syncActiveTalkFromEditor();
 
-    pauseButton.addEventListener("click", () => {
-      readingPaused = !readingPaused;
-      pauseButton.textContent = readingPaused ? "Resume" : "Pause";
-      pauseButton.setAttribute("aria-pressed", String(readingPaused));
-      voiceDetected = false;
-      setStatus(
-        readingPaused ? "Paused manually" : "Waiting for your voice",
-        "waiting"
-      );
-    });
+        const plainText = (scriptInput.innerText || "").trim();
+        if (!plainText) {
+          showSetupError("Paste, type, or import your script before starting.");
+          scriptInput.focus();
+          return;
+        }
 
-    resetButton.addEventListener("click", () => {
-      readerViewport.scrollTop = 0;
-      updateScrollProgress();
-      readingPaused = true;
-      voiceDetected = false;
-      pauseButton.textContent = "Resume";
-      pauseButton.setAttribute("aria-pressed", "true");
-      setStatus("At top — paused", "waiting");
-      readerViewport.focus();
-    });
+        if (useMic && !navigator.mediaDevices?.getUserMedia) {
+          showSetupError("Microphone access is unavailable here. Open over HTTPS/localhost, or use Practice (no mic).");
+          return;
+        }
 
-    document.addEventListener("keydown", (event) => {
-      if (readingView.classList.contains("hidden")) return;
-      if (event.target instanceof HTMLButtonElement) return;
+        startButton.disabled = true;
+        practiceButton.disabled = true;
+        if (useMic) startButtonLabel.textContent = "Requesting microphone…";
 
-      if (event.code === "Space") {
+        try {
+          if (useMic) {
+            mediaStream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: !appState.prefs.disableAgc
+              }
+            });
+
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) {
+              throw new Error("Audio activity detection is not supported by this browser.");
+            }
+
+            audioContext = new AudioContextClass();
+            await audioContext.resume();
+            const source = audioContext.createMediaStreamSource(mediaStream);
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 1024;
+            audioSamples = new Float32Array(analyser.fftSize);
+
+            if (appState.prefs.speechFilter) {
+              // Isolate human speech formants (~180 Hz – 3.4 kHz) to reject room rumble & podium knocks
+              const highpass = audioContext.createBiquadFilter();
+              highpass.type = "highpass";
+              highpass.frequency.value = 180;
+              highpass.Q.value = 0.7;
+
+              const lowpass = audioContext.createBiquadFilter();
+              lowpass.type = "lowpass";
+              lowpass.frequency.value = 3400;
+              lowpass.Q.value = 0.7;
+
+              source.connect(highpass);
+              highpass.connect(lowpass);
+              lowpass.connect(analyser);
+            } else {
+              source.connect(analyser);
+            }
+
+            micActive = true;
+            volumeTrack.classList.remove("hidden");
+            calibrateBtn.classList.remove("hidden");
+            readerHintText.textContent = "At the podium, stay quiet and tap Calibrate, then speak to check the meter. Unlock swipes to reposition.";
+          } else {
+            micActive = false;
+            volumeTrack.classList.add("hidden");
+            calibrateBtn.classList.add("hidden");
+            readerHintText.textContent = "Practice mode (no mic). Use Pause to control scrolling; unlock swipes to reposition.";
+          }
+
+          buildReaderContent(sanitizeRichHtml(scriptInput.innerHTML));
+          scrollPos = 0;
+          readerViewport.scrollTop = 0;
+          currentVelocity = 0;
+          talkElapsedMs = 0;
+          timerRunning = !useMic;
+          voiceDetected = false;
+          readingPaused = false;
+          pauseButton.textContent = "Pause";
+          pauseButton.setAttribute("aria-pressed", "false");
+          updateThresholdMarker();
+          updateScrollProgress();
+
+          setStatus(useMic ? "Waiting for voice" : "Practice — scrolling", useMic ? "waiting" : "speaking");
+
+          setupView.classList.add("hidden");
+          readingView.classList.remove("hidden");
+          noteHudActivity();
+          await requestWakeLock();
+
+          const proceed = await runCountdownIfEnabled();
+          if (!proceed) return;
+
+          lastFrameTime = 0;
+          lastVoiceTime = performance.now();
+          animationFrameId = requestAnimationFrame(runReaderFrame);
+        } catch (error) {
+          await cleanupAudio();
+          const message = error.name === "NotAllowedError"
+            ? "Microphone permission was denied. Allow microphone access in your browser, or use Practice (no mic)."
+            : error.name === "NotFoundError"
+            ? "No microphone was found. Connect a microphone or use Practice (no mic)."
+            : error.name === "NotReadableError"
+            ? "Your microphone is busy in another app. Close it and try again."
+            : error.name === "SecurityError"
+            ? "Microphone access requires HTTPS or localhost."
+            : error.message || "Could not start microphone activity detection.";
+          showSetupError(message);
+        } finally {
+          startButton.disabled = false;
+          practiceButton.disabled = false;
+          startButtonLabel.textContent = "Start voice-following";
+        }
+      }
+
+      /* Event Bindings */
+      setupThemeToggle.addEventListener("click", cycleTheme);
+      readerThemeToggle.addEventListener("click", cycleTheme);
+
+      talkTitleInput.addEventListener("input", () => syncActiveTalkFromEditor());
+      targetMinutesInput.addEventListener("change", () => syncActiveTalkFromEditor());
+
+      scriptInput.addEventListener("input", () => updateScriptStats(true));
+      scriptInput.addEventListener("paste", (event) => {
         event.preventDefault();
-        pauseButton.click();
-      } else if (event.key.toLowerCase() === "r") {
-        resetButton.click();
-      } else if (event.key.toLowerCase() === "e") {
-        stopListening();
-      }
-    });
+        const htmlData = event.clipboardData.getData("text/html");
+        const textData = event.clipboardData.getData("text/plain");
+        if (htmlData) {
+          document.execCommand("insertHTML", false, sanitizeRichHtml(htmlData));
+        } else {
+          document.execCommand("insertText", false, textData);
+        }
+        updateScriptStats(true);
+      });
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && !readingView.classList.contains("hidden")) {
-        requestWakeLock();
-      }
-    });
+      document.addEventListener("selectionchange", updateFormatButtonStates);
 
-    loadState();
-    applyTheme(currentTheme);
-    setFontSize(fontSizeInput.value);
-    setSpeed(speedInput.value);
-    updateSensitivityLabel();
-    updateScriptStats();
+      // Keep text selection intact when clicking formatting buttons
+      document.querySelectorAll(".format-buttons .fmt-btn").forEach((btn) => {
+        if (btn !== cueMenuBtn) {
+          btn.addEventListener("mousedown", (e) => e.preventDefault());
+        }
+      });
+
+      boldBtn.addEventListener("click", () => { scriptInput.focus(); document.execCommand("bold"); updateScriptStats(); updateFormatButtonStates(); });
+      italicBtn.addEventListener("click", () => { scriptInput.focus(); document.execCommand("italic"); updateScriptStats(); updateFormatButtonStates(); });
+      underlineBtn.addEventListener("click", () => { scriptInput.focus(); document.execCommand("underline"); updateScriptStats(); updateFormatButtonStates(); });
+      highlightBtn.addEventListener("click", toggleHighlightSelection);
+      headingBtn.addEventListener("click", toggleHeadingSelection);
+      bulletBtn.addEventListener("click", () => { scriptInput.focus(); document.execCommand("insertUnorderedList"); updateScriptStats(); updateFormatButtonStates(); });
+
+      cueMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = cueDropdown.classList.toggle("hidden") === false;
+        cueMenuBtn.setAttribute("aria-expanded", String(open));
+      });
+      cueDropdown.querySelectorAll("[data-cue]").forEach((btn) => {
+        btn.addEventListener("click", () => insertCueToken(btn.dataset.cue));
+      });
+      document.addEventListener("click", (e) => {
+        if (!cueDropdown.classList.contains("hidden") && !e.target.closest(".cue-menu-wrap")) {
+          cueDropdown.classList.add("hidden");
+          cueMenuBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      importFileBtn.addEventListener("click", () => fileImportInput.click());
+      fileImportInput.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (file) handleImportedFile(file);
+        fileImportInput.value = "";
+      });
+
+      // Drag and drop on editor
+      ["dragenter", "dragover"].forEach((evt) => {
+        editorDropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          editorDropZone.classList.add("drag-over");
+          dropOverlay.classList.remove("hidden");
+        });
+      });
+      ["dragleave", "drop"].forEach((evt) => {
+        editorDropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          if (evt === "dragleave" && editorDropZone.contains(e.relatedTarget)) return;
+          editorDropZone.classList.remove("drag-over");
+          dropOverlay.classList.add("hidden");
+        });
+      });
+      editorDropZone.addEventListener("drop", (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleImportedFile(file);
+      });
+
+      // Safe Clear with Undo
+      clearScriptBtn.addEventListener("click", () => {
+        if (!scriptInput.innerHTML.trim()) return;
+        lastClearedHtml = scriptInput.innerHTML;
+        scriptInput.innerHTML = "";
+        updateScriptStats();
+        scriptInput.focus();
+        undoClearBanner.classList.remove("hidden");
+        if (undoTimerId) clearTimeout(undoTimerId);
+        undoTimerId = setTimeout(() => {
+          undoClearBanner.classList.add("hidden");
+          lastClearedHtml = null;
+        }, 7000);
+      });
+
+      undoClearBtn.addEventListener("click", () => {
+        if (lastClearedHtml !== null) {
+          scriptInput.innerHTML = lastClearedHtml;
+          lastClearedHtml = null;
+          updateScriptStats();
+        }
+        undoClearBanner.classList.add("hidden");
+        if (undoTimerId) clearTimeout(undoTimerId);
+      });
+
+      // Sliders & toggles
+      fontSizeInput.addEventListener("input", () => setFontSize(fontSizeInput.value));
+      fontDownBtn.addEventListener("click", () => { setFontSize(appState.prefs.fontSize - 4); noteHudActivity(); });
+      fontUpBtn.addEventListener("click", () => { setFontSize(appState.prefs.fontSize + 4); noteHudActivity(); });
+
+      speedInput.addEventListener("input", () => setSpeed(speedInput.value));
+      speedDownBtn.addEventListener("click", () => { setSpeed(appState.prefs.speed - 5); noteHudActivity(); });
+      speedUpBtn.addEventListener("click", () => { setSpeed(appState.prefs.speed + 5); noteHudActivity(); });
+
+      sensitivityInput.addEventListener("input", () => setSensitivity(sensitivityInput.value));
+      liveSensitivityInput.addEventListener("input", () => setSensitivity(liveSensitivityInput.value));
+
+      silenceDelayInput.addEventListener("input", () => setSilenceDelay(silenceDelayInput.value));
+      liveSilenceInput.addEventListener("input", () => setSilenceDelay(liveSilenceInput.value));
+
+      columnWidthInput.addEventListener("input", () => setColumnWidth(columnWidthInput.value));
+      liveWidthInput.addEventListener("input", () => setColumnWidth(liveWidthInput.value));
+
+      lineHeightInput.addEventListener("input", () => setLineHeight(lineHeightInput.value));
+      liveLineHeightInput.addEventListener("input", () => setLineHeight(liveLineHeightInput.value));
+
+      focusGuideToggle.addEventListener("change", () => setFocusGuide(focusGuideToggle.checked));
+      liveFocusGuideToggle.addEventListener("change", () => setFocusGuide(liveFocusGuideToggle.checked));
+
+      edgeFadeToggle.addEventListener("change", () => setEdgeFade(edgeFadeToggle.checked));
+      liveEdgeFadeToggle.addEventListener("change", () => setEdgeFade(liveEdgeFadeToggle.checked));
+
+      autoDimHudToggle.addEventListener("change", () => setAutoDimHud(autoDimHudToggle.checked));
+      liveAutoDimToggle.addEventListener("change", () => setAutoDimHud(liveAutoDimToggle.checked));
+      podiumModeToggle.addEventListener("change", () => setPodiumMode(podiumModeToggle.checked));
+
+      speechFilterToggle.addEventListener("change", () => { appState.prefs.speechFilter = speechFilterToggle.checked; scheduleSave(); });
+      disableAgcToggle.addEventListener("change", () => { appState.prefs.disableAgc = disableAgcToggle.checked; scheduleSave(); });
+      countdownToggle.addEventListener("change", () => { appState.prefs.countdown = countdownToggle.checked; scheduleSave(); });
+
+      // Start / Stop / Reader Controls
+      startButton.addEventListener("click", () => startSession({ useMic: true }));
+      practiceButton.addEventListener("click", () => startSession({ useMic: false }));
+      stopButton.addEventListener("click", stopListening);
+      calibrateBtn.addEventListener("click", startRoomCalibration);
+      touchLockButton.addEventListener("click", () => {
+        setTouchScrollLocked(!appState.prefs.touchScrollLocked);
+        noteHudActivity();
+      });
+
+      timerPill.addEventListener("click", () => {
+        talkElapsedMs = 0;
+        updateTimerAndPacingUI();
+        noteHudActivity();
+      });
+
+      pauseButton.addEventListener("click", () => {
+        readingPaused = !readingPaused;
+        pauseButton.textContent = readingPaused ? "Resume" : "Pause";
+        pauseButton.setAttribute("aria-pressed", String(readingPaused));
+        voiceDetected = false;
+        if (!readingPaused && !micActive) timerRunning = true;
+        setStatus(
+          readingPaused ? "Paused manually" : (micActive ? "Waiting for voice" : "Practice — scrolling"),
+          readingPaused ? "waiting" : (micActive ? "waiting" : "speaking")
+        );
+        noteHudActivity();
+      });
+
+      resetButton.addEventListener("click", () => {
+        scrollPos = 0;
+        readerViewport.scrollTop = 0;
+        currentVelocity = 0;
+        talkElapsedMs = 0;
+        timerRunning = false;
+        updateScrollProgress();
+        readingPaused = true;
+        voiceDetected = false;
+        pauseButton.textContent = "Resume";
+        pauseButton.setAttribute("aria-pressed", "true");
+        setStatus("At top — paused", "waiting");
+        noteHudActivity();
+        readerViewport.focus();
+      });
+
+      // Manual touch/wheel scroll handling (never fights auto-scroll)
+      readerViewport.addEventListener("pointerdown", () => {
+        noteHudActivity();
+        if (appState.prefs.touchScrollLocked) return;
+        isPointerDownOnReader = true;
+        manualScrollUntil = performance.now() + 450;
+      }, { passive: true });
+
+      const endPointer = () => {
+        if (!isPointerDownOnReader) return;
+        isPointerDownOnReader = false;
+        scrollPos = readerViewport.scrollTop;
+        manualScrollUntil = performance.now() + 380;
+      };
+      window.addEventListener("pointerup", endPointer, { passive: true });
+      window.addEventListener("pointercancel", endPointer, { passive: true });
+
+      readerViewport.addEventListener("wheel", (event) => {
+        if (appState.prefs.touchScrollLocked) {
+          event.preventDefault();
+          return;
+        }
+        manualScrollUntil = performance.now() + 420;
+        scrollPos = readerViewport.scrollTop;
+      }, { passive: false });
+
+      readerViewport.addEventListener("scroll", () => {
+        if (isPointerDownOnReader || performance.now() < manualScrollUntil || currentVelocity === 0) {
+          scrollPos = readerViewport.scrollTop;
+        }
+        updateScrollProgress();
+      }, { passive: true });
+
+      readingView.addEventListener("pointermove", (e) => {
+        if (e.clientY < 110) noteHudActivity();
+      }, { passive: true });
+
+      // Popovers
+      tuneBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasHidden = tunePopover.classList.contains("hidden");
+        closeReaderPopovers();
+        if (wasHidden) {
+          tunePopover.classList.remove("hidden");
+          tuneBtn.setAttribute("aria-expanded", "true");
+          noteHudActivity();
+        }
+      });
+      closeTuneBtn.addEventListener("click", closeReaderPopovers);
+
+      sectionsBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasHidden = sectionsPopover.classList.contains("hidden");
+        closeReaderPopovers();
+        if (wasHidden) {
+          sectionsPopover.classList.remove("hidden");
+          sectionsBtn.setAttribute("aria-expanded", "true");
+          noteHudActivity();
+        }
+      });
+      closeSectionsBtn.addEventListener("click", closeReaderPopovers);
+
+      readingView.addEventListener("click", (e) => {
+        if (!e.target.closest(".reader-popover") && !e.target.closest("#tuneBtn") && !e.target.closest("#sectionsBtn")) {
+          closeReaderPopovers();
+        }
+      });
+
+      fullscreenBtn.addEventListener("click", async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await readingView.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (_) {}
+        noteHudActivity();
+      });
+
+      // Dialogs
+      openLibraryBtn.addEventListener("click", () => {
+        renderTalkLibrary();
+        libraryDialog.showModal();
+      });
+      closeLibraryBtn.addEventListener("click", () => libraryDialog.close());
+      libraryDialog.addEventListener("click", (e) => {
+        if (e.target === libraryDialog) libraryDialog.close();
+      });
+
+      newTalkBtn.addEventListener("click", () => {
+        const fresh = {
+          id: createId(),
+          title: `Talk ${appState.talks.length + 1}`,
+          html: "",
+          targetMinutes: 10,
+          updatedAt: Date.now()
+        };
+        appState.talks.unshift(fresh);
+        loadTalkIntoEditor(fresh);
+        persistNow();
+        libraryDialog.close();
+        talkTitleInput.select();
+      });
+
+      exportBackupBtn.addEventListener("click", () => {
+        syncActiveTalkFromEditor();
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `eze-voicefollow-talks-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      importBackupBtn.addEventListener("click", () => importBackupInput.click());
+      importBackupInput.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const incoming = Array.isArray(parsed.talks) ? parsed.talks : [];
+          if (incoming.length === 0) throw new Error("No talks found");
+          const existingIds = new Set(appState.talks.map((t) => t.id));
+          for (const t of incoming) {
+            const id = existingIds.has(t.id) ? createId() : String(t.id || createId());
+            appState.talks.unshift({
+              id,
+              title: String(t.title || "Imported Talk"),
+              html: sanitizeRichHtml(String(t.html || "")),
+              targetMinutes: Number(t.targetMinutes) || 0,
+              updatedAt: Number(t.updatedAt) || Date.now()
+            });
+          }
+          loadTalkIntoEditor(appState.talks[0]);
+          renderTalkLibrary();
+          persistNow();
+        } catch (_) {
+          alert("Could not import backup JSON. Please choose a valid Eze VoiceFollow backup file.");
+        } finally {
+          importBackupInput.value = "";
+        }
+      });
+
+      shortcutsBtn.addEventListener("click", () => {
+        closeReaderPopovers();
+        shortcutsDialog.showModal();
+      });
+      closeShortcutsBtn.addEventListener("click", () => shortcutsDialog.close());
+      shortcutsDialog.addEventListener("click", (e) => {
+        if (e.target === shortcutsDialog) shortcutsDialog.close();
+      });
+
+      // Keyboard & Bluetooth Presenter Remote shortcuts in Reader View
+      document.addEventListener("keydown", (event) => {
+        if (readingView.classList.contains("hidden")) return;
+        if (shortcutsDialog.open) return;
+        if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+
+        const key = event.key.toLowerCase();
+        if (event.code === "Space") {
+          event.preventDefault();
+          pauseButton.click();
+        } else if (key === "arrowup") {
+          event.preventDefault();
+          setSpeed(appState.prefs.speed + 5);
+          noteHudActivity();
+        } else if (key === "arrowdown") {
+          event.preventDefault();
+          setSpeed(appState.prefs.speed - 5);
+          noteHudActivity();
+        } else if (event.key === "+" || event.key === "=") {
+          event.preventDefault();
+          setFontSize(appState.prefs.fontSize + 4);
+          noteHudActivity();
+        } else if (event.key === "-" || event.key === "_") {
+          event.preventDefault();
+          setFontSize(appState.prefs.fontSize - 4);
+          noteHudActivity();
+        } else if (event.key === "PageDown") {
+          event.preventDefault();
+          scrollPos = Math.min(readerViewport.scrollHeight - readerViewport.clientHeight, scrollPos + readerViewport.clientHeight * 0.45);
+          readerViewport.scrollTop = scrollPos;
+          manualScrollUntil = performance.now() + 300;
+          updateScrollProgress();
+        } else if (event.key === "PageUp") {
+          event.preventDefault();
+          scrollPos = Math.max(0, scrollPos - readerViewport.clientHeight * 0.45);
+          readerViewport.scrollTop = scrollPos;
+          manualScrollUntil = performance.now() + 300;
+          updateScrollProgress();
+        } else if (key === "r") {
+          resetButton.click();
+        } else if (key === "c" && micActive) {
+          startRoomCalibration();
+        } else if (key === "f") {
+          event.preventDefault();
+          fullscreenBtn.click();
+        } else if (event.key === "?") {
+          shortcutsDialog.showModal();
+        } else if (event.key === "Escape" || key === "e") {
+          if (!tunePopover.classList.contains("hidden") || !sectionsPopover.classList.contains("hidden")) {
+            closeReaderPopovers();
+          } else {
+            stopListening();
+          }
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && !readingView.classList.contains("hidden")) {
+          requestWakeLock();
+        }
+      });
+
+      window.addEventListener("resize", updateOrientationStatus, { passive: true });
+      window.screen.orientation?.addEventListener?.("change", updateOrientationStatus);
+      window.addEventListener("pagehide", persistNow);
+
+      // Initialize
+      loadState();
+      applyTheme(appState.prefs.theme);
+      setPodiumMode(appState.prefs.podiumMode);
+      setTouchScrollLocked(appState.prefs.touchScrollLocked);
+      updateOrientationStatus();
+      setFontSize(appState.prefs.fontSize);
+      setSpeed(appState.prefs.speed);
+      setSensitivity(appState.prefs.sensitivity);
+      setSilenceDelay(appState.prefs.silenceDelayMs);
+      setColumnWidth(appState.prefs.columnWidth);
+      setLineHeight(appState.prefs.lineHeight);
+      setFocusGuide(appState.prefs.focusGuide);
+      setEdgeFade(appState.prefs.edgeFade);
+      setAutoDimHud(appState.prefs.autoDimHud);
+      speechFilterToggle.checked = appState.prefs.speechFilter;
+      disableAgcToggle.checked = appState.prefs.disableAgc;
+      countdownToggle.checked = appState.prefs.countdown;
+      loadTalkIntoEditor(getActiveTalk());
+    })();
   </script>
 </body>
 </html>
